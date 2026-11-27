@@ -63,16 +63,17 @@ node process
 ```
 
 
+### Configuration
+
+Settings live in `.env.<site>` files at the project root. `ONETECH_SITE` picks which one (default `ohol`, so `.env.ohol`). Real environment variables override the file. See `.env.example` for every option.
+
 ### Modded Support
 
-If you have a modded version of `OneLifeData7`, consider forking this repository and setting these environment variables before processing:
+If you have a modded version of `OneLifeData7`, copy `.env.example` to `.env.<yourmod>`, set `ONETECH_MOD_NAME`, `ONETECH_MOD_URL` and either `ONETECH_PROCESS_GIT_PATH` or `ONETECH_PROCESS_GIT_URL`, then process and build with `ONETECH_SITE=<yourmod>`:
 
 ``` bash
-export ONETECH_MOD_NAME="My Awesome Mod"
-export ONETECH_MOD_URL="https://my-awesome-mod.com"
-export ONETECH_PROCESS_GIT_PATH="/path/to/my/awesome-mod-data"
-# or
-export ONETECH_PROCESS_GIT_URL="https://github.com/my/awesome-mod-data"
+ONETECH_SITE=yourmod node process
+ONETECH_SITE=yourmod npm run build
 ```
 
 After you have run the process and build scripts, push the changes up to your own fork. If you want to use GitHub Pages, you will need to remove `static` from `.gitignore`, and then you can go to the GitHub project settings and setup GitHub Pages to use the master branch. This will make the site publicly accessible.

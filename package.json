@@ -29,6 +29,7 @@
     "babel-preset-stage-3": "^6.24.1",
     "cross-env": "^5.0.5",
     "css-loader": "^0.28.7",
+    "dotenv": "^18.0.10",
     "file-loader": "^1.1.4",
     "sass": "^1.77.8",
     "sass-loader": "^7.3.1",

@@ -1,3 +1,4 @@
+require('./loadEnv')
 var path = require('path')
 var webpack = require('webpack')
 var fs = require('fs')
@@ -94,6 +95,7 @@ module.exports = {
         NODE_ENV: JSON.stringify(process.env.NODE_ENV),
         ONETECH_MOD_NAME: JSON.stringify(process.env.ONETECH_MOD_NAME),
         ONETECH_MOD_URL: JSON.stringify(process.env.ONETECH_MOD_URL),
+        ONETECH_SITE_URL: JSON.stringify(process.env.ONETECH_SITE_URL),
       },
       ROOT_PATH: JSON.stringify(rootPath),
     })

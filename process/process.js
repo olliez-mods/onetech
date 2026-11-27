@@ -1,3 +1,5 @@
+require('../loadEnv');
+
 if (!process.env.ONETECH_FOOD_BONUS) {
   process.env.ONETECH_FOOD_BONUS = 0;
 }
