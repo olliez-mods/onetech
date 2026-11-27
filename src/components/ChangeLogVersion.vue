@@ -68,7 +68,7 @@ export default {
 
   .changeLogVersion .date,
   .changeLogVersion .empty {
-    color: #999;
+    color: var(--muted);
     text-align: center;
     margin-bottom: 10px;
     font-style: italic;

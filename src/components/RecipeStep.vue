@@ -121,15 +121,15 @@ export default {
 
 <style scoped>
   .stepWrapper {
-    background-color: #3c3c3c;
-    border-radius: 5px;
+    background-color: var(--tile);
+    border-radius: var(--radius);
     margin: 10px;
     padding-top: 10px;
   }
 
   .subSteps {
     padding-top: 10px;
-    border-top: dashed 1px #666;
+    border-top: dashed 1px var(--line);
   }
 
   .subSteps .stepWrapper {
@@ -149,8 +149,8 @@ export default {
     margin-top: 20px;
     margin-left: 12px;
     font-size: 40px;
-    color: #ccc;
-    border-radius: 5px;
+    color: var(--text-dim);
+    border-radius: var(--radius);
     width: 45px;
   }
 

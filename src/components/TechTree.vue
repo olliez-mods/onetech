@@ -38,9 +38,9 @@ export default {
 
 <style scoped>
   .techTree {
-    background-color: #222;
+    background-color: var(--panel);
     margin-top: 10px;
-    border-radius: 5px;
+    border-radius: var(--radius);
     padding-top: 1px;
     padding-bottom: 20px;
   }

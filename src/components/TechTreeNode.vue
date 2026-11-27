@@ -58,7 +58,7 @@ export default {
     content: '';
     position: absolute;
     top: 0;
-    border-top: 1px solid #555;
+    border-top: 1px solid var(--line);
     width: 52%;
     height: 12px;
   }
@@ -67,13 +67,13 @@ export default {
   }
   .node .node::after {
     left: 50%;
-    border-left: 1px solid #555;
+    border-left: 1px solid var(--line);
   }
   .node .node:first-child::before, .node .node:last-child::after {
     border: 0 none;
   }
   .node .node:last-child::before{
-    border-right: 1px solid #555;
+    border-right: 1px solid var(--line);
     border-radius: 0 5px 0 0;
   }
   .node .node:first-child::after {
@@ -104,7 +104,7 @@ export default {
     position: absolute;
     top: 0;
     left: calc(50% - 1px);
-    border-left: 1px solid #555;
+    border-left: 1px solid var(--line);
     width: 0;
     height: 12px;
   }
@@ -115,15 +115,15 @@ export default {
     width: 80px;
     height: 80px;
     border: 1px solid transparent;
-    background-color: #444;
+    background-color: var(--tile-hover);
   }
   .node > .object:hover {
-    border: 1px solid #aaa;
-    background-color: #666;
+    border: 1px solid var(--accent);
+    background-color: var(--selected);
   }
 
   .node > .object.current {
-    background-color: #444;
+    background-color: var(--tile-hover);
   }
   .node > .object.current:hover {
     border: 1px solid transparent;
@@ -131,14 +131,14 @@ export default {
 
   .nodes > .expand {
     margin-top: -5px;
-    color: #555;
+    color: var(--muted);
     cursor: default;
   }
   .nodes > .expand:hover {
-    color: #999;
+    color: var(--muted);
   }
   .nodes > .expand.selected {
-    color: #ccc;
+    color: var(--text-dim);
     margin-top: -6px;
     font-size: 20px;
   }

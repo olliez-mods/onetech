@@ -23,13 +23,15 @@ export default {
   .objectFilter {
     position: relative;
     margin: 5px 10px;
-    background-color: #444;
-    border-radius: 5px;
+    background-color: var(--tile-hover);
+    border-radius: var(--radius);
     border: 1px solid transparent;
+    transition: border-color 0.15s, background-color 0.15s;
   }
 
   .objectFilter.selected {
-    background-color: #777;
+    background-color: var(--selected-strong);
+    border-color: var(--accent);
   }
 
   .objectFilter h3 {
@@ -45,7 +47,7 @@ export default {
     height: 20px;
     border-radius: 10px;
     font-size: 16px;
-    background-color: #555;
+    background-color: var(--control);
     font-weight: bold;
     line-height: 18px;
     text-align: center;
@@ -58,16 +60,16 @@ export default {
 
   @media only screen and (min-width: 768px) {
     .objectFilter:hover {
-      border: 1px solid #eee;
-      background-color: #222;
+      border: 1px solid var(--accent);
+      background-color: var(--selected);
     }
 
     .objectFilter.selected:hover {
-      background-color: #777;
+      background-color: var(--selected-strong);
     }
 
     .objectFilter:hover .deselect {
-      background-color: #222;
+      background-color: var(--panel);
     }
   }
 

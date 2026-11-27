@@ -57,14 +57,14 @@ export default {
     display: flex;
     flex-direction: column;
     align-items: center;
-    background-color: #333;
+    background-color: var(--tile);
     border-radius: 10px;
     padding: 10px;
     margin: 10px;
   }
 
   .changeLogObjectChange .arrow {
-    color: #777;
+    color: var(--muted);
     font-size: 12px;
     padding: 3px 0;
   }

@@ -19,15 +19,19 @@
     <div class="objectListWrapper">
       <div class="objectListHeader">
         <div class="objectListSorter">
-          Sort by:
-          <span @click="sort('recent', false)" :class="{selected: sortBy == 'recent'}">Recent</span>,
-          <span @click="sort('difficulty', false)" :class="{selected: sortBy == 'difficulty'}">Difficulty</span>,
-          <span @click="sort('name', false)" :class="{selected: sortBy == 'name'}">Name</span>
+          <span class="sorterLabel">Sort by</span>
+          <div class="pillGroup">
+            <button type="button" @click="sort('recent', false)" :class="{selected: sortBy == 'recent'}">Recent</button>
+            <button type="button" @click="sort('difficulty', false)" :class="{selected: sortBy == 'difficulty'}">Difficulty</button>
+            <button type="button" @click="sort('name', false)" :class="{selected: sortBy == 'name'}">Name</button>
+          </div>
         </div>
         <div class="objectListSorter">
-          Order:
-          <span @click="sort(sortBy, false)" :class="{selected: !descending}">Asc</span>,
-          <span @click="sort(sortBy, true)" :class="{selected: descending}">Desc</span>
+          <span class="sorterLabel">Order</span>
+          <div class="pillGroup">
+            <button type="button" @click="sort(sortBy, false)" :class="{selected: !descending}">Asc</button>
+            <button type="button" @click="sort(sortBy, true)" :class="{selected: descending}">Desc</button>
+          </div>
         </div>
       </div>
       <div class="objectList">
@@ -110,8 +114,8 @@ export default {
 
 <style lang="scss">
   .objectBrowser .filterSelection {
-    background-color: #222;
-    border-radius: 5px;
+    background-color: var(--panel);
+    border-radius: var(--radius);
     padding: 10px;
     margin: 10px 0;
     box-sizing: border-box;
@@ -121,9 +125,21 @@ export default {
 
   .objectBrowser .filterSelectionBack {
     position: absolute;
-    top: 0;
-    left: 0;
-    padding: 15px 20px;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    padding: 6px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 14px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .objectBrowser .filterSelectionBack:hover {
+    border-color: var(--accent);
+  }
+  .objectBrowser .filterSelectionName {
+    font-family: var(--font-display);
   }
 
   .objectBrowser .filterSelectionName {
@@ -132,8 +148,8 @@ export default {
   }
 
   .objectBrowser .filterList {
-    background-color: #222;
-    border-radius: 5px;
+    background-color: var(--panel);
+    border-radius: var(--radius);
     padding: 10px;
     margin: 10px 0;
     box-sizing: border-box;
@@ -142,8 +158,8 @@ export default {
   }
 
   .objectBrowser .objectListWrapper {
-    background-color: #222;
-    border-radius: 5px;
+    background-color: var(--panel);
+    border-radius: var(--radius);
     width: 100%;
     padding: 10px;
     margin: 10px 0px;
@@ -157,19 +173,45 @@ export default {
     display: flex;
     flex-direction: row;
     justify-content: center;
+    gap: 24px;
   }
   .objectBrowser .objectListSorter {
-    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
-  .objectBrowser .objectListSorter span {
+  .objectBrowser .sorterLabel {
+    color: var(--muted);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .objectBrowser .pillGroup {
+    display: inline-flex;
+    background-color: var(--tile);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .objectBrowser .pillGroup button {
+    font: inherit;
+    font-size: 14px;
+    color: var(--text-dim);
+    background: none;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
     cursor: pointer;
-    text-decoration: underline;
+    transition: background-color 0.15s, color 0.15s;
   }
-  .objectBrowser .objectListSorter .selected {
-    color: inherit;
+  .objectBrowser .pillGroup button:hover {
+    color: var(--accent-hover);
+  }
+  .objectBrowser .pillGroup button.selected {
+    background-color: var(--accent);
+    color: var(--bg);
     font-weight: bold;
-    cursor: normal;
-    text-decoration: none;
+    cursor: default;
   }
 
   .objectBrowser .objectList {
@@ -193,8 +235,8 @@ export default {
   }
 
   .objectBrowser .biomes {
-    background-color: #222;
-    border-radius: 5px;
+    background-color: var(--panel);
+    border-radius: var(--radius);
     width: 100%;
     padding: 10px;
     margin: 10px 0px;
@@ -217,6 +259,7 @@ export default {
     .objectBrowser .objectListHeader {
       flex-direction: column;
       align-items: center;
+      gap: 10px;
     }
   }
 </style>

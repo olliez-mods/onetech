@@ -191,14 +191,14 @@ export default {
   .changeLogCommit {
     display: flex;
     flex-direction: column;
-    background-color: #222;
+    background-color: var(--panel);
     border-radius: 10px;
     margin: 10px 0;
   }
 
   .changeLogCommit .message {
     display: flex;
-    background-color: #333;
+    background-color: var(--tile);
     border-radius: 10px;
     margin: 10px;
     padding: 10px 20px;
@@ -211,18 +211,18 @@ export default {
 
   .changeLogCommit .messageDate {
     padding-left: 20px;
-    color: #999;
+    color: var(--muted);
   }
 
   .changeLogCommit .collapse {
-    color: #ccc;
+    color: var(--text-dim);
     padding-left: 10px;
     cursor: pointer;
   }
 
   .changeLogCommit h3 {
     font-size: 16px;
-    color: #ccc;
+    color: var(--text-dim);
     margin-top: 5px;
     margin-bottom: 0;
     text-align: center;
@@ -248,7 +248,7 @@ export default {
     display: flex;
     flex-direction: column;
     align-items: center;
-    background-color: #333;
+    background-color: var(--tile);
     border-radius: 10px;
     padding: 10px;
     margin: 10px;
@@ -257,15 +257,15 @@ export default {
     color: inherit;
   }
   .changeLogCommit a.object:hover {
-    border: 1px solid #eee;
-    background-color: #222;
+    border: 1px solid var(--accent);
+    background-color: var(--panel);
   }
   .changeLogCommit a.object.disabled {
     cursor: default;
   }
   .changeLogCommit a.object.disabled:hover {
     border: 1px solid transparent;
-    background-color: #333;
+    background-color: var(--tile);
   }
 
   .changeLogCommit .object .name {

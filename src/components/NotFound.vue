@@ -33,9 +33,9 @@ export default {
     display: flex;
     flex-direction: column;
     align-items: center;
-    background-color: #2b2b2b;
+    background-color: var(--panel-raised);
     margin: 10px 0;
-    border-radius: 5px;
+    border-radius: var(--radius);
     padding: 30px 0;
   }
 
@@ -64,16 +64,16 @@ export default {
     margin-top: 40px;
     margin-bottom: 10px;
     font-size: 24px;
-    color: #ddd;
+    color: var(--text);
     text-decoration: none;
     padding: 10px 20px;
-    background-color: #444;
+    background-color: var(--tile-hover);
     border-radius: 10px;
     border: solid 1px transparent;
   }
   .notFound .home:hover {
-    background-color: #555;
-    border: solid 1px #ddd;
+    background-color: var(--control);
+    border: solid 1px var(--line-strong);
   }
 
 </style>

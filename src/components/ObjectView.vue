@@ -69,15 +69,21 @@ export default {
     flex-direction: column;
     align-items: center;
 
-    background-color: #333;
+    background-color: var(--tile);
     margin: 10px;
-    border-radius: 5px;
+    border-radius: var(--radius);
     border: 1px solid transparent;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
   }
 
   .objectView h3 {
     text-align: center;
     margin-bottom: 8px;
+    transition: color 0.15s;
+  }
+
+  .objectView:active {
+    border-color: var(--accent);
   }
 
   a.nostyle:link {
@@ -112,8 +118,14 @@ export default {
 
   @media only screen and (min-width: 768px) {
     .objectView:hover {
-      border: 1px solid #eee;
-      background-color: #222;
+      border-color: var(--accent);
+      background-color: var(--tile-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .objectView:hover h3 {
+      color: var(--accent-hover);
     }
   }
 

@@ -49,9 +49,9 @@ export default {
 
 <style lang="scss" scoped>
   .ingredients {
-    background-color: #3c3c3c;
+    background-color: var(--tile);
     margin: 10px;
-    border-radius: 5px;
+    border-radius: var(--radius);
     padding-top: 1px;
     padding-bottom: 10px;
   }
@@ -78,20 +78,20 @@ export default {
     z-index: 1;
     position: relative;
     display: block;
-    background-color: #555;
+    background-color: var(--control);
     width: 80px;
     height: 80px;
-    border: solid 2px #333;
-    border-radius: 5px;
+    border: solid 2px var(--tile);
+    border-radius: var(--radius);
   }
   .ingredients .ingredientObject:hover {
-    border-color: #aaa;
-    background-color: #666;
+    border-color: var(--accent);
+    background-color: var(--selected);
   }
 
   .ingredients .filterInstructions {
     text-align: center;
-    color: #BBB;
+    color: var(--text-dim);
     font-size: 14px;
   }
 

@@ -86,9 +86,9 @@ export default {
 
 <style lang="scss" scoped>
   .recipe {
-    background-color: #222;
+    background-color: var(--panel);
     margin-top: 10px;
-    border-radius: 5px;
+    border-radius: var(--radius);
     padding-top: 1px;
     padding-bottom: 20px;
   }
@@ -110,12 +110,12 @@ export default {
     display: block;
     width: 60px;
     height: 60px;
-    background-color: #444;
+    background-color: var(--tile-hover);
     border: solid 1px transparent;
     border-radius: 3px;
     &:hover {
-      border-color: #aaa;
-      background-color: #666;
+      border-color: var(--accent);
+      background-color: var(--selected);
     }
   }
 
@@ -168,12 +168,12 @@ export default {
       display: block;
       width: 50px;
       height: 50px;
-      background-color: #444;
+      background-color: var(--tile-hover);
       border: solid 1px transparent;
       border-radius: 3px;
       &:hover {
-        border-color: #aaa;
-        background-color: #666;
+        border-color: var(--accent);
+        background-color: var(--selected);
       }
     }
   }

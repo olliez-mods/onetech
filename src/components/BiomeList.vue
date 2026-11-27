@@ -42,7 +42,7 @@ export default {
   }
 
   .biomeImage {
-    border-radius: 5px;
+    border-radius: var(--radius);
     border: solid 1px transparent;
     &:hover {
       border: solid 1px white;

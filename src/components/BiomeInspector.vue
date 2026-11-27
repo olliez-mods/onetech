@@ -81,8 +81,8 @@ export default {
 <style lang="scss">
 .biomeInspector {
   .filterSelection {
-    background-color: #222;
-    border-radius: 5px;
+    background-color: var(--panel);
+    border-radius: var(--radius);
     padding: 10px;
     margin: 10px 0;
     box-sizing: border-box;
@@ -103,8 +103,8 @@ export default {
   }
 
   .biomes {
-    background-color: #222;
-    border-radius: 5px;
+    background-color: var(--panel);
+    border-radius: var(--radius);
     width: 100%;
     padding: 10px;
     margin: 10px 0px;
@@ -116,8 +116,8 @@ export default {
   }
 
   .info {
-    background-color: #222;
-    border-radius: 5px;
+    background-color: var(--panel);
+    border-radius: var(--radius);
     padding: 10px;
     margin: 10px 0px;
   }
@@ -143,7 +143,7 @@ export default {
     padding: 2px 0;
   }
   .info li .details {
-    color: #999;
+    color: var(--muted);
   }
 
   .info .biomeImgContainer {

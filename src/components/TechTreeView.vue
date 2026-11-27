@@ -56,7 +56,7 @@ export default {
   }
 
   .subtree {
-    border-top: dashed 1px #777;
+    border-top: dashed 1px var(--line-strong);
     margin-top: 15px;
     padding-top: 10px;
   }

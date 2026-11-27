@@ -1,7 +1,7 @@
 <template>
   <div id="app">
     <h1>
-      <router-link to="/">Crafting Reference for {{gameName}}</router-link>
+      <router-link to="/">Crafting Reference for <span class="gameName">{{gameName}}</span></router-link>
     </h1>
 
     <h2 v-if="loading">Loading...</h2>
@@ -34,6 +34,7 @@
       </div>
 
       <ObjectSearch />
+      <RecentlyViewed />
 
       <router-view />
     </div>
@@ -45,6 +46,7 @@ import GameObject from './models/GameObject';
 import Biome from './models/Biome';
 
 import ObjectSearch from './components/ObjectSearch';
+import RecentlyViewed from './components/RecentlyViewed';
 import ObjectBrowser from './components/ObjectBrowser';
 import ObjectInspector from './components/ObjectInspector';
 import TechTree from './components/TechTree';
@@ -58,6 +60,7 @@ export default {
   name: 'app',
   components: {
     ObjectSearch,
+    RecentlyViewed,
   },
   data () {
     return {
@@ -140,22 +143,47 @@ export default {
 </script>
 
 <style lang="scss">
+  :root {
+    --bg: #14110d;
+    --panel: #1f1b16;
+    --panel-raised: #28231c;
+    --tile: #2f2a22;
+    --tile-hover: #3a342a;
+    --control: #4a4236;
+    --selected: #4a3c24;
+    --selected-strong: #6b5230;
+    --line: #4a4236;
+    --line-strong: #6b5c45;
+    --text: #e6dccb;
+    --text-dim: #c4b8a4;
+    --muted: #9a8e7c;
+    --accent: #e0a040;
+    --accent-hover: #f0b85a;
+    --accent-soft: rgba(224, 160, 64, 0.15);
+    --danger: #d64545;
+    --parchment: #e8dcc0;
+    --radius: 10px;
+    --font-display: 'Bitter', Georgia, serif;
+  }
+
   body {
-    background-color: #151515;
+    background-color: var(--bg);
     margin: 0 auto;
     padding: 0 10px;
     max-width: 1024px;
+    min-height: 100vh;
   }
 
   #app {
     font-family: 'Avenir', Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color: #d3d3d3;
+    color: var(--text);
     margin-top: 40px;
   }
 
   h1, h2 {
+    font-family: var(--font-display);
     font-weight: normal;
     text-align: center;
   }
@@ -166,31 +194,83 @@ export default {
 
   a {
     color: inherit;
+    transition: color 0.15s;
+  }
+
+  a:hover {
+    color: var(--accent-hover);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  html {
+    scrollbar-color: var(--line-strong) var(--bg);
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 5px;
+    &:hover {
+      background: var(--accent);
+    }
   }
 
   #app > h1 {
     margin-bottom: 0;
+    font-weight: 700;
+    letter-spacing: 0.5px;
     a {
       text-decoration: none;
       &.router-link-exact-active {
         cursor: default;
       }
     }
+    .gameName {
+      color: var(--accent);
+    }
   }
 
   .edgeTitle {
     text-align: center;
     font-size: 20px;
-    color: #F63E3E;
+    color: var(--danger);
     margin-bottom: 6px;
   }
 
   .subtitle {
-    color: #777;
+    color: var(--muted);
     text-align: center;
     a {
-      color: #ccc;
-      text-decoration: underline;
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--accent);
+      &:hover {
+        color: var(--accent-hover);
+        border-bottom-style: solid;
+      }
+    }
+  }
+
+  @media only screen and (max-width: 768px) {
+    #app {
+      margin-top: 20px;
+    }
+    #app > h1 {
+      font-size: 24px;
     }
   }
 </style>

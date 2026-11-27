@@ -120,8 +120,8 @@ export default {
     display: flex;
     align-items: center;
 
-    background-color: #333733;
-    border-radius: 5px;
+    background-color: var(--tile);
+    border-radius: var(--radius);
     margin-top: 10px;
   }
 
@@ -130,7 +130,7 @@ export default {
     align-items: center;
     padding: 10px;
     padding-right: 3px;
-    background-color: #2b2b2b;
+    background-color: var(--panel-raised);
   }
 
   .transitionView .rightSide {
@@ -145,17 +145,17 @@ export default {
     position: relative;
     display: block;
     border: 1px solid transparent;
-    background-color: #555;
+    background-color: var(--control);
     width: 70px;
     height: 70px;
   }
   .transitionView .transitionObject:hover {
-    border: 1px solid #aaa;
-    background-color: #666;
+    border: 1px solid var(--accent);
+    background-color: var(--selected);
   }
 
   .transitionView .transitionObject.current {
-    background-color: #444;
+    background-color: var(--tile-hover);
   }
   .transitionView .transitionObject.current:hover {
     border: 1px solid transparent;
@@ -176,9 +176,9 @@ export default {
     z-index: 0;
     height: 0;
     width: 0;
-    background-color: #333733;
+    background-color: var(--tile);
     border-top: 50px solid transparent;
-    border-left: 25px solid #2b2b2b;
+    border-left: 25px solid var(--panel-raised);
     border-bottom: 50px solid transparent;
     margin: -10px;
     margin-left: 0;

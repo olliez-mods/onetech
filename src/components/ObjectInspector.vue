@@ -118,6 +118,7 @@
 <script>
 import GameObject from '../models/GameObject';
 import Biome from '../models/Biome';
+import History from '../models/History';
 
 import ObjectImage from './ObjectImage';
 import BiomeImage from './BiomeImage';
@@ -137,10 +138,12 @@ export default {
   created() {
     if (!this.object)
       this.$router.replace("/not-found");
+    History.record(this.object);
   },
   watch: {
     '$route' (to, from) {
       this.object = GameObject.findAndLoad(this.$route.params.id);
+      History.record(this.object);
     }
   },
   computed: {
@@ -292,9 +295,9 @@ export default {
   .objectInspector .info {
     flex: 1 1 0;
 
-    background-color: #2b2b2b;
+    background-color: var(--panel-raised);
     margin: 10px 0;
-    border-radius: 5px;
+    border-radius: var(--radius);
 
     padding-bottom: 30px;
   }
@@ -330,13 +333,13 @@ export default {
     align-items: center;
     border-radius: 50%;
     border: solid 1px transparent;
-    background-color: #505050;
+    background-color: var(--tile-hover);
     &:hover {
-      background-color: #666;
-      border: solid 1px #eee;
+      background-color: var(--selected);
+      border: solid 1px var(--accent);
     }
     &.playing {
-      background-color: #d00;
+      background-color: var(--danger);
     }
   }
 
@@ -351,30 +354,30 @@ export default {
     padding: 2px 0;
   }
   .objectInspector .info li .details {
-    color: #999;
+    color: var(--muted);
   }
 
   .objectInspector .actions {
     display: flex;
     justify-content: center;
     padding: 10px;
-    background-color: #2b2b2b;
-    border-radius: 5px;
+    background-color: var(--panel-raised);
+    border-radius: var(--radius);
     margin-top: 10px;
   }
   .objectInspector .actions a {
     display: block;
     margin: 0 10px;
     padding: 8px 10px;
-    background-color: #505050;
+    background-color: var(--tile-hover);
     border: 1px solid transparent;
-    border-radius: 5px;
+    border-radius: var(--radius);
     display: flex;
     align-items: center;
   }
   .objectInspector .actions a:hover {
-    border: 1px solid #eee;
-    background-color: #666;
+    border: 1px solid var(--accent);
+    background-color: var(--selected);
   }
   .objectInspector .actions a img {
     display: block;
@@ -385,20 +388,20 @@ export default {
     width: 1.18rem;
     height: 1.18rem;
     font-size: 0.9rem;
-    border: 1px solid #999;
+    border: 1px solid var(--line-strong);
     border-radius: 0.6rem;
-    background-color: #222;
+    background-color: var(--panel);
     vertical-align: 0.15rem;
     margin-left: 3px;
   }
   .objectInspector .info .helpTip:hover {
-    background-color: #555;
+    background-color: var(--control);
     cursor: default;
   }
 
   .objectInspector .transitionsPanel {
-    background-color: #222;
-    border-radius: 5px;
+    background-color: var(--panel);
+    border-radius: var(--radius);
     padding: 10px;
     margin-top: 10px;
     margin-bottom: 10px;
@@ -417,8 +420,8 @@ export default {
     flex-direction: column;
     align-items: center;
     padding: 10px;
-    background-color: #2b2b2b;
-    border-radius: 5px;
+    background-color: var(--panel-raised);
+    border-radius: var(--radius);
     margin-top: 10px;
   }
 
@@ -438,7 +441,7 @@ export default {
   }
 
   .objectInspector .biomeImage {
-    border-radius: 5px;
+    border-radius: var(--radius);
     border: solid 1px transparent;
   }
 

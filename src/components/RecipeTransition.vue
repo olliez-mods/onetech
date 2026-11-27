@@ -94,8 +94,8 @@ export default {
     display: flex;
     align-items: center;
 
-    background-color: #333;
-    border-radius: 5px;
+    background-color: var(--tile);
+    border-radius: var(--radius);
     margin: 10px;
     margin-top: 0;
   }
@@ -105,7 +105,7 @@ export default {
     align-items: center;
     padding: 10px;
     padding-right: 3px;
-    background-color: #2c2c2c;
+    background-color: var(--panel-raised);
   }
 
   .recipeTransition .rightSide {
@@ -120,18 +120,18 @@ export default {
     position: relative;
     display: block;
     border: 1px solid transparent;
-    background-color: #555;
+    background-color: var(--control);
     width: 70px;
     height: 70px;
   }
   .recipeTransition .recipeTransitionObject:hover,
   .recipeTransition .recipeTransitionObject.highlight {
-    border: 1px solid #aaa;
-    background-color: #666;
+    border: 1px solid var(--accent);
+    background-color: var(--selected);
   }
 
   .recipeTransition .recipeTransitionObject.current {
-    background-color: #444;
+    background-color: var(--tile-hover);
   }
   .recipeTransition .recipeTransitionObject.current:hover {
     border: 1px solid transparent;
@@ -147,9 +147,9 @@ export default {
     z-index: 0;
     height: 0;
     width: 0;
-    background-color: #333;
+    background-color: var(--tile);
     border-top: 50px solid transparent;
-    border-left: 25px solid #2c2c2c;
+    border-left: 25px solid var(--panel-raised);
     border-bottom: 50px solid transparent;
     margin: -10px;
     margin-left: 0;
@@ -158,21 +158,21 @@ export default {
 
   .expandButton {
     height: 70px;
-    background-color: #555;
+    background-color: var(--control);
     border: 1px solid transparent;
     display: flex;
     align-items: center;
     padding: 0 15px;
-    border-radius: 5px;
+    border-radius: var(--radius);
     cursor: pointer;
   }
   .expandButton:hover {
-    border: 1px solid #aaa;
-    background-color: #666;
+    border: 1px solid var(--accent);
+    background-color: var(--selected);
   }
   .expandButton.active {
-    border: 1px solid #aaa;
-    background-color: #222;
+    border: 1px solid var(--accent);
+    background-color: var(--panel);
   }
 
   .stepsCount {

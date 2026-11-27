@@ -177,9 +177,9 @@ export default {
 
 <style lang="scss" scoped>
   .lettersRecipe {
-    background-color: #222;
+    background-color: var(--panel);
     margin-top: 10px;
-    border-radius: 5px;
+    border-radius: var(--radius);
     padding-top: 1px;
     padding-bottom: 20px;
   }
@@ -204,13 +204,13 @@ export default {
   }
 
   .lettersRecipe .signSize {
-    background-color: #333;
+    background-color: var(--tile);
     padding: 4px 10px;
-    border: solid 1px #555;
+    border: solid 1px var(--line);
     cursor: pointer;
   }
   .lettersRecipe .signSize.selected {
-    background-color: #555;
+    background-color: var(--control);
     cursor: default;
   }
   .lettersRecipe .signSize:first-child {
@@ -229,7 +229,7 @@ export default {
     display: block;
     margin: 10px auto;
     padding: 10px;
-    background-color: #ccc;
+    background-color: var(--parchment);
     border-radius: 10px;
     font-family: FreeMono, Courier, monospace;
     font-size: 30px;
@@ -261,12 +261,12 @@ export default {
       display: block;
       width: 50px;
       height: 50px;
-      background-color: #444;
+      background-color: var(--tile-hover);
       border: solid 1px transparent;
       border-radius: 3px;
       &:hover {
-        border-color: #aaa;
-        background-color: #666;
+        border-color: var(--accent);
+        background-color: var(--selected);
       }
     }
   }
