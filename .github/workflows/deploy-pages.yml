@@ -50,8 +50,17 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install SoX (sound conversion)
-        run: sudo apt-get update && sudo apt-get install -y sox libsox-fmt-all
+      - name: Install image and sound tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick lame sox libsox-fmt-all
+          # The processor calls ImageMagick 7's "magick"; Ubuntu ships v6 with "convert"
+          echo '#!/bin/sh' | sudo tee /usr/local/bin/magick > /dev/null
+          echo 'exec convert "$@"' | sudo tee -a /usr/local/bin/magick > /dev/null
+          sudo chmod +x /usr/local/bin/magick
+          convert --version
+          lame --version
+          sox --version
 
       - name: Install dependencies
         run: |
