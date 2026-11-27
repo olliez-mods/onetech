@@ -1,6 +1,8 @@
 "use strict";
 
-const Canvas = require('canvas');
+const NodeCanvas = require('canvas');
+const Canvas = function (w, h) { return NodeCanvas.createCanvas(w, h); };
+Canvas.Image = NodeCanvas.Image;
 const fs = require('fs');
 
 class SpriteProcessor {
@@ -96,7 +98,7 @@ class SpriteProcessor {
 
   parseSpriteFile(sprite) {
     const path = `${this.spritesDir}/${sprite.id}.txt`
-    const data = fs.readFileSync(path, "utf8").split(' ');
+    const data = fs.readFileSync(path, "utf8").replace(/\r\n/g, "\n").split(' ');
     sprite.parseExtraData(data);
   }
 

@@ -1,6 +1,12 @@
 "use strict";
 
 const { spawnSync } = require('child_process');
+
+function runTool(cmd, args) {
+  const result = spawnSync(cmd, args);
+  if (result.error) throw new Error(`Failed to run "${cmd}" (is it installed and on PATH?): ${result.error.message}`);
+  if (result.status !== 0) throw new Error(`"${cmd}" failed on ${args[0]}: ${result.stderr}`);
+}
 const fs = require('fs');
 const _ = require('lodash');
 
@@ -30,7 +36,7 @@ class GameData {
       this.checkoutMaster();
       spawnSync("git", ["pull"], {cwd: this.dataDir});
     } else {
-      spawnSync("git", ["clone", gitURL, this.dataDir]);
+      spawnSync("git", ["clone", "-c", "core.autocrlf=false", gitURL, this.dataDir]);
     }
   }
 
@@ -91,7 +97,7 @@ class GameData {
     });
     this.eachFileInDir("objects", ".txt", (path, filename) => {
       if (filename.startsWith("groundHeat")) {
-        const content = fs.readFileSync(path, "utf8");
+        const content = fs.readFileSync(path, "utf8").replace(/\r\n/g, "\n");
         Biome.applyGroundHeat(this.biomes, filename, content);
       }
     });
@@ -189,7 +195,7 @@ class GameData {
         const id = filename.split('.')[0];
         const inPath = dir + "/" + filename;
         const outPath = this.staticDir + "/sprites/sprite_" + id + ".png";
-        spawnSync("convert", [inPath, outPath]);
+        runTool("magick", [inPath, outPath]);
       }
     }
   }
@@ -201,7 +207,7 @@ class GameData {
         const name = filename.split('.')[0];
         const inPath = dir + "/" + filename;
         const outPath = this.staticDir + "/ground/" + name + ".png";
-        spawnSync("convert", [inPath, "-sigmoidal-contrast", "3,44%", "-level", "0%,108%,1.1", "-scale", "128x128", outPath]);
+        runTool("magick", [inPath, "-sigmoidal-contrast", "3,44%", "-level", "0%,108%,1.1", "-scale", "128x128", outPath]);
       }
     }
   }
@@ -213,8 +219,8 @@ class GameData {
         const id = filename.split('.')[0];
         const inPath = dir + "/" + filename;
         const outPath = this.staticDir + "/sounds/" + id;
-        spawnSync("sox", [inPath, outPath + ".mp3"]);
-        spawnSync("sox", [inPath, outPath + ".ogg"]);
+        runTool("lame", ["--quiet", inPath, outPath + ".mp3"]);
+        runTool("sox", [inPath, outPath + ".ogg"]);
       }
     }
   }
@@ -235,7 +241,7 @@ class GameData {
 
   eachFileContent(dirName, extension, callback) {
     this.eachFileInDir(dirName, extension, (path, filename) => {
-      callback(fs.readFileSync(path, "utf8"), filename);
+      callback(fs.readFileSync(path, "utf8").replace(/\r\n/g, "\n"), filename);
     });
   }
 

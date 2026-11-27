@@ -51,6 +51,8 @@ class MainProcessor {
     console.log("Calculating object depth...");
     gameData.calculateObjectDepth();
 
+    gameData.prepareStaticDir();
+
     if (this.doSprites) {
       console.log("Converting sprite images...");
       gameData.convertSpriteImages();
