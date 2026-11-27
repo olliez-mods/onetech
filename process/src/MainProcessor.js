@@ -41,6 +41,7 @@ class MainProcessor {
 
     console.log("Importing objects...");
     gameData.importObjects();
+    gameData.importServerSpawns();
     gameData.importCategories();
     gameData.importTransitions();
     gameData.importBiomes();

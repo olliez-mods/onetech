@@ -78,7 +78,7 @@ class RecipeNode {
   }
 
   isIngredient() {
-    return !this.tool && this.object.isNatural();
+    return !this.tool && this.object.isSpawnSource();
   }
 
   isUncraftable() {

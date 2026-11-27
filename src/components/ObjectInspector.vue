@@ -69,7 +69,7 @@
       </ul>
     </div>
     <div class="transitionsPanels" v-if="object.data">
-      <div class="transitionsPanel" v-if="object.data.transitionsToward.length > 0 || object.data.mapChance">
+      <div class="transitionsPanel" v-if="object.data.transitionsToward.length > 0 || object.data.mapChance || object.data.serverSpawn">
         <h3>How to get</h3>
         <div class="actions" v-if="object.data && (object.data.recipe || object.data.techTree)">
           <router-link :to="object.url('tech-tree')" v-if="object.data.techTree" title="Tech Tree" v-tippy>
@@ -81,6 +81,9 @@
           <router-link to="/letters" v-if="isLetterOrSign" title="Letters Recipe" v-tippy>
             <img src="../assets/sign.png" width="40" height="41" alt="Letters Recipe"  />
           </router-link>
+        </div>
+        <div v-if="serverSpawnText" class="spawn serverSpawn">
+          {{serverSpawnText}}
         </div>
         <div v-if="object.data.mapChance" class="spawn">
           <div class="spawnChance">
@@ -149,6 +152,26 @@ export default {
   computed: {
     spawnText() {
       return this.object.spawnText();
+    },
+    serverSpawnText() {
+      const spawn = this.object.data && this.object.data.serverSpawn;
+      if (!spawn) return;
+      if (spawn.type == "map")
+        return "Placed by the server at a fixed map location";
+      const duration = seconds => {
+        const units = [["day", 86400], ["hour", 3600], ["minute", 60], ["second", 1]];
+        const [name, size] = units.find(([_, size]) => seconds >= size) || units[3];
+        const value = Math.round(seconds / size * 10) / 10;
+        return `${value} ${name}${value == 1 ? "" : "s"}`;
+      };
+      if (spawn.randomize > 0) {
+        const min = duration(spawn.interval - spawn.randomize).split(" ");
+        const max = duration(spawn.interval + spawn.randomize).split(" ");
+        const sameUnit = min[1].replace(/s$/, "") == max[1].replace(/s$/, "");
+        const range = sameUnit ? `${min[0]}–${max.join(" ")}` : `${min.join(" ")} to ${max.join(" ")}`;
+        return `Placed by the server every ${range}`;
+      }
+      return `Placed by the server every ${duration(spawn.interval)}`;
     },
     difficultyText() {
       if (!this.object.difficulty) return;
@@ -423,6 +446,10 @@ export default {
     background-color: var(--panel-raised);
     border-radius: var(--radius);
     margin-top: 10px;
+  }
+
+  .objectInspector .serverSpawn {
+    text-align: center;
   }
 
   .objectInspector .spawnChance {

@@ -14,11 +14,11 @@ class DepthCalculator {
     this.reportUncraftable();
   }
 
-  // Calculates the depth starting with natural and uncraftable objects.
+  // Calculates the depth starting with natural, server spawned and uncraftable objects.
   calculateDepth() {
     for (let object of this.objects) {
-      if (object.isNatural() || object.transitionsToward.length === 0) {
-        this.setObjectDepth(object, new Depth({value: 0, craftable: object.isNatural()}));
+      if (object.isSpawnSource() || object.transitionsToward.length === 0) {
+        this.setObjectDepth(object, new Depth({value: 0, craftable: object.isSpawnSource()}));
       }
     }
   }

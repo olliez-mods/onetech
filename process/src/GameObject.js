@@ -13,6 +13,7 @@ class GameObject {
     this.categories = [];
     this.biomes = [];
     this.depth = new Depth({});
+    this.serverSpawn = null;
     this.parseData(dataText);
     if (!this.data.id)
       return;
@@ -135,6 +136,10 @@ class GameObject {
       result.useDistance = this.data.useDistance;
     }
 
+    if (this.serverSpawn) {
+      result.serverSpawn = this.serverSpawn;
+    }
+
     if (this.data.mapChance > 0) {
       result.mapChance = this.data.mapChance;
       result.biomes = this.biomesData();
@@ -230,6 +235,11 @@ class GameObject {
     return this.data.mapChance > 0;
   }
 
+  // Natural or placed by the server: obtainable without crafting
+  isSpawnSource() {
+    return this.isNatural() || !!this.serverSpawn;
+  }
+
   isClothing() {
     return this.data.clothing != "n" && (this.data.rValue > 0 || this.data.foodValue == '0' && this.data.containable == '1');
   }
@@ -285,7 +295,7 @@ class GameObject {
 
   techTreeNodes(depth) {
     const transition = this.transitionsToward[0];
-    if (this.isNatural() || !transition)
+    if (this.isSpawnSource() || !transition)
       return null;
     if (depth == 0)
       return []; // Empty array means tree goes deeper

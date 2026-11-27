@@ -65,6 +65,36 @@ class GameData {
     console.log("Object Count: " + Object.values(this.objects).length);
   }
 
+  // Objects the server places itself, listed in the data's contentSettings
+  importServerSpawns() {
+    const dir = this.dataDir + "/contentSettings";
+    const read = name => {
+      const path = `${dir}/${name}.ini`;
+      return fs.existsSync(path) ? fs.readFileSync(path, "utf8").replace(/\r\n/g, "\n").split("\n") : [];
+    };
+    let count = 0;
+    const mark = (id, spawn) => {
+      const object = this.objects[id];
+      if (!object || object.serverSpawn) return;
+      object.serverSpawn = spawn;
+      count++;
+    };
+
+    // "<interval> <randomize> <id> <radius>#<message>"
+    for (let line of read("periodicPlacements")) {
+      const [interval, randomize, id] = line.split("#")[0].trim().split(/\s+/).map(parseFloat);
+      if (id > 0) mark(id, {type: "periodic", interval, randomize});
+    }
+
+    // "<x>_<y>_<id>"
+    for (let line of read("specialMapPlacements")) {
+      const id = parseInt(line.trim().split("_")[2]);
+      if (id > 0) mark(id, {type: "map"});
+    }
+
+    console.log("Server Spawned Objects: " + count);
+  }
+
   importCategories() {
     this.eachFileContent("categories", ".txt", (content, _filename) => {
       const category = new Category(content);
