@@ -16,6 +16,21 @@
             <path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" />
           </svg>
         </button>
+        <button
+          type="button"
+          class="shareButton"
+          title="Share link"
+          aria-label="Share link"
+          v-tippy
+          @click="share">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <circle cx="18" cy="5" r="2.6" />
+            <circle cx="6" cy="12" r="2.6" />
+            <circle cx="18" cy="19" r="2.6" />
+            <path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" />
+          </svg>
+        </button>
+        <span class="shareNote" role="status">{{shareNote}}</span>
       </h2>
       <h3 v-if="object.subName()">{{object.subName()}}</h3>
       <ObjectImage :object="object" scaleUpTo="128" />
@@ -152,6 +167,7 @@ export default {
   data() {
     return {
       object: GameObject.findAndLoad(this.$route.params.id),
+      shareNote: "",
     };
   },
   created() {
@@ -300,6 +316,43 @@ export default {
     togglePin() {
       Favourites.toggle(this.object);
     },
+    share() {
+      const url = window.location.href;
+      const title = this.object.name;
+      // Phones get the native share sheet; desktop copies the link.
+      const touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      if (touch && navigator.share) {
+        navigator.share({ title, url }).catch(e => {
+          // Dismissing the sheet is an AbortError, nothing to report
+          if (e.name !== "AbortError")
+            this.copyLink(url);
+        });
+        return;
+      }
+      this.copyLink(url);
+    },
+    copyLink(url) {
+      const done = ok => {
+        this.shareNote = ok ? "Link copied" : "Could not copy link";
+        clearTimeout(this.shareTimer);
+        this.shareTimer = setTimeout(() => { this.shareNote = ""; }, 2000);
+      };
+      // Synchronous copy first: it works inside a click and never hangs on a permission prompt
+      const box = document.createElement("textarea");
+      box.value = url;
+      box.style.position = "fixed";
+      box.style.opacity = "0";
+      document.body.appendChild(box);
+      box.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(box);
+      if (ok || !navigator.clipboard || !navigator.clipboard.writeText) {
+        done(ok);
+        return;
+      }
+      navigator.clipboard.writeText(url).then(() => done(true), () => done(false));
+    },
     soundPath(id, extension) {
       return `${global.staticPath}/sounds/${id}.${extension}`;
     },
@@ -346,7 +399,8 @@ export default {
 
     padding-bottom: 30px;
   }
-  .objectInspector .pinButton {
+  .objectInspector .pinButton,
+  .objectInspector .shareButton {
     background: none;
     border: none;
     padding: 4px;
@@ -355,15 +409,28 @@ export default {
     cursor: pointer;
     line-height: 0;
   }
-  .objectInspector .pinButton svg {
+  .objectInspector .pinButton svg,
+  .objectInspector .shareButton svg {
     fill: none;
     stroke: var(--muted);
     stroke-width: 1.6;
     stroke-linejoin: round;
     transition: fill 0.15s, stroke 0.15s;
   }
-  .objectInspector .pinButton:hover svg {
+  .objectInspector .pinButton:hover svg,
+  .objectInspector .shareButton:hover svg {
     stroke: var(--accent-hover);
+  }
+  .objectInspector .shareNote {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: normal;
+    color: var(--muted);
+    pointer-events: none;
   }
   .objectInspector .pinButton.pinned svg {
     fill: var(--accent);
@@ -371,6 +438,7 @@ export default {
   }
 
   .objectInspector .info > h2 {
+    position: relative;
     text-align: center;
     font-weight: bolder;
     margin-bottom: 0;
