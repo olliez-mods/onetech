@@ -1,0 +1,105 @@
+name: Build and deploy to GitHub Pages
+
+# Manual only: never runs on push. Start it from the Actions tab,
+# or call it from another repo (see the example at the bottom).
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Site to build (reads .env.<site>)
+        type: string
+        default: test
+  workflow_call:
+    inputs:
+      site:
+        description: Site to build (reads .env.<site>)
+        type: string
+        required: true
+      code_repository:
+        description: Repo that holds the onetech code, as owner/name (empty = this repo)
+        type: string
+        default: ""
+      code_ref:
+        description: Branch or tag of the code repo (empty = its default branch)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ONETECH_SITE: ${{ inputs.site }}
+    steps:
+      # In a reusable workflow a plain checkout gets the calling repo, so name the code repo
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.code_repository || github.repository }}
+          ref: ${{ inputs.code_ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install SoX (sound conversion)
+        run: sudo apt-get update && sudo apt-get install -y sox libsox-fmt-all
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm ci --prefix process
+
+      - name: Download and process game data
+        run: node process download
+
+      - name: Build site
+        run: npm run build
+
+      - name: Prepare for Pages
+        run: |
+          # Pages serves 404.html for unknown paths, so deep links reach the app
+          cp public/index.html public/404.html
+          touch public/.nojekyll
+          # Custom domain comes from ONETECH_SITE_URL in .env.<site>
+          node -e "require('./loadEnv'); console.log(new URL(process.env.ONETECH_SITE_URL).hostname)" > public/CNAME
+          cat public/CNAME
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+# Example: a second repo that publishes another site with this workflow.
+# Save it there as .github/workflows/deploy.yml (the code repo must be public):
+#
+#   name: Deploy
+#   on:
+#     workflow_dispatch:
+#   permissions:
+#     contents: read
+#     pages: write
+#     id-token: write
+#   jobs:
+#     deploy:
+#       uses: <owner>/onetech/.github/workflows/deploy-pages.yml@master
+#       with:
+#         site: ahap
+#         code_repository: <owner>/onetech
