@@ -23,7 +23,9 @@
           <div class="pillGroup">
             <button type="button" @click="sort('recent', false)" :class="{selected: sortBy == 'recent'}">Recent</button>
             <button type="button" @click="sort('difficulty', false)" :class="{selected: sortBy == 'difficulty'}">Difficulty</button>
+            <button type="button" @click="sort('depth', false)" :class="{selected: sortBy == 'depth'}">Depth</button>
             <button type="button" @click="sort('name', false)" :class="{selected: sortBy == 'name'}">Name</button>
+            <button type="button" v-if="stat" @click="sort('stat', true)" :class="{selected: sortBy == 'stat'}">{{stat.name}}</button>
           </div>
         </div>
         <div class="objectListSorter">
@@ -66,8 +68,8 @@ export default {
     return {
       showAmount: loadedAmounts[this.$route.fullPath] || PAGE_SIZE,
       selectedFilter: GameObject.findFilter(this.$route.params.filter),
-      sortBy: BrowserStorage.getItem("ObjectBrowser.sortBy") || "recent",
-      descending: BrowserStorage.getItem("ObjectBrowser.descending") === "true"
+      savedSortBy: BrowserStorage.getItem("ObjectBrowser.sortBy") || "recent",
+      descending: BrowserStorage.getItem("ObjectBrowser.descending") === "true",
     }
   },
   created () {
@@ -89,6 +91,14 @@ export default {
     shownObjects() {
       return GameObject.objects(this.showAmount, this.selectedFilter, this.sortBy, this.descending);
     },
+    stat() {
+      return this.selectedFilter && GameObject.statForFilter(this.selectedFilter.key);
+    },
+    // A stat sort only applies on filter pages that have one
+    sortBy() {
+      if (this.savedSortBy == "stat" && !this.stat) return "recent";
+      return this.savedSortBy;
+    },
     filters() {
       return GameObject.filters;
     },
@@ -108,7 +118,7 @@ export default {
       }
     },
     sort(sortBy, descending) {
-      this.sortBy = sortBy;
+      this.savedSortBy = sortBy;
       this.descending = descending;
 
       BrowserStorage.setItem("ObjectBrowser.sortBy", sortBy);
@@ -183,8 +193,9 @@ export default {
     font-size: 16px;
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 24px;
+    gap: 12px 24px;
   }
   .objectBrowser .objectListSorter {
     display: flex;
@@ -271,6 +282,11 @@ export default {
       flex-direction: column;
       align-items: center;
       gap: 10px;
+    }
+    .objectBrowser .pillGroup {
+      flex-wrap: wrap;
+      justify-content: center;
+      border-radius: 18px;
     }
   }
 </style>

@@ -3,7 +3,8 @@ export default class GameObject {
     this.fetchObjects(data => {
       this.objectsMap = {};
       for (let i in data.ids) {
-        this.objectsMap[data.ids[i]] = new GameObject(data.ids[i], data.names[i], data.difficulties[i]);
+        const depth = data.depths ? data.depths[i] : undefined;
+        this.objectsMap[data.ids[i]] = new GameObject(data.ids[i], data.names[i], data.difficulties[i], depth);
       }
       this.ids = data.ids;
       this.filters = data.filters;
@@ -22,10 +23,17 @@ export default class GameObject {
       then(callback);
   }
 
-  static sort(objects, sortBy) {
+  static sort(objects, sortBy, filter) {
     switch (sortBy) {
       case "difficulty":
         return objects.sort((a,b) => (a.difficulty || 0) - (b.difficulty || 0));
+      case "depth":
+        return objects.sort((a,b) => (a.isCraftable() ? a.depth : Infinity) - (b.isCraftable() ? b.depth : Infinity) || b.id - a.id);
+      case "stat": {
+        const key = filter && this.statForFilter(filter.key);
+        if (!key) return objects.sort((a,b) => b.id - a.id);
+        return objects.sort((a,b) => a.statValue(key.badge) - b.statValue(key.badge) || b.id - a.id);
+      }
       case "name":
         return objects.sort((a,b) => a.name.localeCompare(b.name));
       default: // recent
@@ -37,6 +45,17 @@ export default class GameObject {
     return Object.values(this.objectsMap).sort((a,b) => a.name.length - b.name.length);
   }
 
+  // The badge whose value a filter's list can be sorted by
+  static statForFilter(filterKey) {
+    return {
+      clothing: {badge: "clothing", name: "Insulation"},
+      food: {badge: "food", name: "Food"},
+      tools: {badge: "tool", name: "Uses"},
+      containers: {badge: "container", name: "Slots"},
+      heat: {badge: "heat", name: "Heat"},
+    }[filterKey];
+  }
+
   static objects(amount, filter, sortBy, descending) {
     let objects;
     if (filter) {
@@ -46,9 +65,13 @@ export default class GameObject {
     } else {
       objects = Object.values(this.objectsMap);
     }
-    let sorted = this.sort(objects, sortBy);
+    let sorted = this.sort(objects, sortBy, filter);
     if (descending) {
       sorted.reverse();
+      // Objects with no depth stay at the end either way
+      if (sortBy == "depth") {
+        sorted = sorted.filter(o => o.isCraftable()).concat(sorted.filter(o => !o.isCraftable()));
+      }
     }
     return sorted.slice(0, amount);
   }
@@ -93,11 +116,27 @@ export default class GameObject {
     this.legacyObjectsMap[object.id] = object;
   }
 
-  constructor(id, name, difficulty) {
+  constructor(id, name, difficulty, depth) {
     this.id = id;
     this.name = name;
     this.difficulty = difficulty;
+    this.depth = depth;
     this.data = null;
+  }
+
+  // Unknown (undefined) for data processed before depths were exported
+  isCraftable() {
+    return this.depth !== null;
+  }
+
+  // Badge values like "15%", "9 x 4" (food x uses) or "~41" as a number to sort by
+  statValue(badgeKey) {
+    const badge = GameObject.badges[badgeKey];
+    const index = badge ? badge.ids.indexOf(this.id) : -1;
+    if (index == -1 || !badge.values) return -Infinity;
+    const value = badge.values[index];
+    if (value === null || value === undefined || value === "") return -Infinity;
+    return String(value).split("x").map(part => parseFloat(part.replace(/[^0-9.]/g, "")) || 0).reduce((a, b) => a * b);
   }
 
   baseName() {

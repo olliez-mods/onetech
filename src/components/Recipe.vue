@@ -14,7 +14,15 @@
 
     <h3 v-if="!object.data">Loading...</h3>
     <div v-else class="steps">
-      <RecipeIngredients v-if="object.data.recipe.ingredients" :ingredients="object.data.recipe.ingredients" :rightClickObject="filterObject" />
+      <template v-if="object.data.recipe.ingredients">
+        <ShoppingList v-if="showShoppingList" :ingredients="object.data.recipe.ingredients" :rightClickObject="filterObject" />
+        <RecipeIngredients v-else :ingredients="object.data.recipe.ingredients" :rightClickObject="filterObject" />
+        <div class="shoppingToggle">
+          <a href="#" @click.prevent="showShoppingList = !showShoppingList">
+            {{showShoppingList ? "Show ingredient icons" : "Shopping list"}}
+          </a>
+        </div>
+      </template>
 
       <RecipeIngredients v-if="object.data.recipe.uncraftables" title="UNCRAFTABLE Ingredients" :ingredients="object.data.recipe.uncraftables" :rightClickObject="filterObject" />
 
@@ -43,12 +51,14 @@
 import GameObject from '../models/GameObject';
 
 import RecipeIngredients from './RecipeIngredients';
+import ShoppingList from './ShoppingList';
 import RecipeStep from './RecipeStep';
 import ObjectImage from './ObjectImage';
 
 export default {
   components: {
     RecipeIngredients,
+    ShoppingList,
     RecipeStep,
     ObjectImage
   },
@@ -56,6 +66,7 @@ export default {
     return {
       object: GameObject.findAndLoad(this.$route.params.id),
       filteredObject: null,
+      showShoppingList: false,
     };
   },
   created() {
@@ -91,6 +102,21 @@ export default {
     border-radius: var(--radius);
     padding-top: 1px;
     padding-bottom: 20px;
+  }
+
+  .shoppingToggle {
+    text-align: center;
+    font-size: 14px;
+    margin: -4px 10px 6px;
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--accent);
+      &:hover {
+        color: var(--accent-hover);
+        border-bottom-style: solid;
+      }
+    }
   }
 
   .recipeHeadline {

@@ -208,6 +208,7 @@ class GameData {
       ids: objects.map(o => o.id),
       names: objects.map(o => o.name),
       difficulties: objects.map(o => o.difficulty()),
+      depths: objects.map(o => o.depth.craftable ? o.depth.value : null),
       filters: ObjectFilters.jsonData(objects),
       badges: ObjectBadges.jsonData(objects),
       date: new Date(),
