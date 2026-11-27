@@ -1,6 +1,6 @@
 <template>
   <div class="objectSearch">
-    <VueSelect label="name" :options="objects" v-model="selectedObject" :on-change="selectObject" placeholder="Search">
+    <VueSelect label="name" :options="objects" :filter="filter" :limit="50" v-model="selectedObject" :on-change="selectObject" placeholder="Search by name or ID">
       <template slot="option" slot-scope="option">
         <ObjectImage :object="option" />
         <span class="optionName">{{option.name}}</span>
@@ -16,6 +16,7 @@ import _ from 'lodash';
 import GameObject from '../models/GameObject'
 import History from '../models/History'
 import Favourites from '../models/Favourites'
+import searchObjects from '../models/ObjectSearchIndex'
 
 import VueSelect from './Select';
 import ObjectImage from './ObjectImage';
@@ -48,6 +49,9 @@ export default {
     }
   },
   methods: {
+    filter (objects, search) {
+      return searchObjects(objects, search);
+    },
     selectObject (object) {
       if (object == this.selectedObject) return;
       this.$router.push(object ? object.url() : "/");
@@ -145,6 +149,14 @@ export default {
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 1px;
+  }
+
+  .objectSearch .dropdown.v-select .dropdown-menu .more-options {
+    padding: 8px 20px 0;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    cursor: default;
   }
 
   .objectSearch .dropdown.v-select .image {

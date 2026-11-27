@@ -388,6 +388,9 @@
           </slot>
           </a>
         </li>
+        <li v-if="hiddenCount > 0 && search" class="more-options" @mousedown.prevent>
+          {{ hiddenCount }} more {{ hiddenCount == 1 ? 'match' : 'matches' }}, keep typing to narrow down
+        </li>
         <li v-if="!filteredOptions.length" class="no-options">
           <slot name="no-options">Sorry, no matching options.</slot>
         </li>
@@ -639,6 +642,24 @@
       dir: {
         type: String,
         default: 'auto'
+      },
+
+      /**
+       * Custom filter: (options, search) => matching options in display order.
+       * @type {Function}
+       */
+      filter: {
+        type: Function,
+        default: null
+      },
+
+      /**
+       * Maximum number of options shown in the dropdown.
+       * @type {Number}
+       */
+      limit: {
+        type: Number,
+        default: 30
       },
     },
 
@@ -979,7 +1000,10 @@
        *
        * @return {array}
        */
-      filteredOptions() {
+      matchingOptions() {
+        if (this.filter) {
+          return this.filter(this.mutableOptions, this.search)
+        }
         if (!this.filterable && !this.taggable) {
           return this.mutableOptions.slice()
         }
@@ -994,7 +1018,15 @@
         if (this.taggable && this.search.length && !this.optionExists(this.search)) {
           options.unshift(this.search)
         }
-        return _.take(options, 30);
+        return options
+      },
+
+      filteredOptions() {
+        return _.take(this.matchingOptions, this.limit);
+      },
+
+      hiddenCount() {
+        return this.matchingOptions.length - this.filteredOptions.length;
       },
 
       /**
