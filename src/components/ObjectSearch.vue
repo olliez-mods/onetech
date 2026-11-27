@@ -4,7 +4,7 @@
       <template slot="option" slot-scope="option">
         <ObjectImage :object="option" />
         <span class="optionName">{{option.name}}</span>
-        <span v-if="recentIds[option.id]" class="optionRecent">Recent</span>
+        <span v-if="tags[option.id]" class="optionRecent">{{tags[option.id]}}</span>
       </template>
     </VueSelect>
   </div>
@@ -15,6 +15,7 @@ import _ from 'lodash';
 
 import GameObject from '../models/GameObject'
 import History from '../models/History'
+import Favourites from '../models/Favourites'
 
 import VueSelect from './Select';
 import ObjectImage from './ObjectImage';
@@ -35,14 +36,15 @@ export default {
     }
   },
   computed: {
-    recentIds () {
-      const ids = {};
-      History.state.ids.forEach(id => ids[id] = true);
-      return ids;
+    tags () {
+      const tags = {};
+      History.state.ids.forEach(id => tags[id] = "Recent");
+      Favourites.state.ids.forEach(id => tags[id] = "Pinned");
+      return tags;
     },
     objects () {
-      const recent = History.objects();
-      return recent.concat(GameObject.byNameLength().filter(o => !this.recentIds[o.id]));
+      const first = Favourites.objects().concat(History.objects().filter(o => !Favourites.has(o)));
+      return first.concat(GameObject.byNameLength().filter(o => !this.tags[o.id]));
     }
   },
   methods: {

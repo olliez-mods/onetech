@@ -51,6 +51,11 @@ import ObjectFilter from './ObjectFilter';
 import ObjectView from './ObjectView';
 import BiomeList from './BiomeList';
 
+const PAGE_SIZE = 24;
+
+// How many items each list had loaded, so going back can restore the scroll position
+const loadedAmounts = {};
+
 export default {
   components: {
     ObjectFilter,
@@ -59,7 +64,7 @@ export default {
   },
   data () {
     return {
-      showAmount: 24,
+      showAmount: loadedAmounts[this.$route.fullPath] || PAGE_SIZE,
       selectedFilter: GameObject.findFilter(this.$route.params.filter),
       sortBy: BrowserStorage.getItem("ObjectBrowser.sortBy") || "recent",
       descending: BrowserStorage.getItem("ObjectBrowser.descending") === "true"
@@ -68,11 +73,17 @@ export default {
   created () {
     window.onscroll = () => this.handleScroll();
   },
+  beforeDestroy () {
+    window.onscroll = null;
+  },
   watch: {
     "$route"(to, from) {
-      this.showAmount = 24;
+      this.showAmount = loadedAmounts[to.fullPath] || PAGE_SIZE;
       this.selectedFilter = GameObject.findFilter(to.params.filter);
-    }
+    },
+    showAmount(amount) {
+      loadedAmounts[this.$route.fullPath] = amount;
+    },
   },
   computed: {
     shownObjects() {
@@ -90,7 +101,7 @@ export default {
       if (window.scrollY + window.innerHeight > document.body.clientHeight - 100) {
         if (!this.loadingMore) {
           this.loadingMore = true;
-          this.showAmount += 24;
+          this.showAmount += PAGE_SIZE;
         }
       } else {
         this.loadingMore = false;

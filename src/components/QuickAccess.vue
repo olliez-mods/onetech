@@ -1,21 +1,24 @@
 <template>
-  <div v-if="objects.length" class="recentlyViewed">
-    <span class="recentLabel">Recent</span>
-    <div class="recentList">
-      <ObjectImage
-        v-for="object in objects"
-        :key="object.id"
-        :object="object"
-        :clickable="true"
-        :hover="true" />
+  <div v-if="rows.length" class="quickAccess">
+    <div v-for="row in rows" :key="row.label" class="quickRow">
+      <span class="quickLabel">{{row.label}}</span>
+      <div class="quickList">
+        <ObjectImage
+          v-for="object in row.objects"
+          :key="object.id"
+          :object="object"
+          :clickable="true"
+          :hover="true" />
+      </div>
+      <button v-if="row.clear" type="button" class="quickClear" @click="row.clear">Clear</button>
     </div>
-    <button type="button" class="recentClear" @click="clear">Clear</button>
   </div>
 </template>
 
 <script>
 import GameObject from '../models/GameObject';
 import History from '../models/History';
+import Favourites from '../models/Favourites';
 import ObjectImage from './ObjectImage';
 
 export default {
@@ -23,31 +26,38 @@ export default {
     ObjectImage,
   },
   computed: {
-    objects() {
+    rows() {
       const current = GameObject.find(this.$route.params.id);
-      return History.objects().filter(o => o !== current);
-    },
-  },
-  methods: {
-    clear() {
-      History.clear();
+      const rows = [
+        {label: "Pinned", objects: Favourites.objects()},
+        {label: "Recent", objects: History.objects().filter(o => o !== current), clear: () => History.clear()},
+      ];
+      return rows.filter(row => row.objects.length);
     },
   },
 }
 </script>
 
 <style>
-  .recentlyViewed {
+  .quickAccess {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 10px;
+    background-color: var(--panel);
+    border-radius: var(--radius);
+    padding: 4px 0;
+  }
+
+  .quickRow {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-top: 10px;
-    padding: 6px 12px;
-    background-color: var(--panel);
-    border-radius: var(--radius);
+    padding: 2px 12px;
   }
 
-  .recentlyViewed .recentLabel {
+  .quickRow .quickLabel {
+    width: 56px;
     color: var(--muted);
     font-size: 13px;
     text-transform: uppercase;
@@ -55,18 +65,18 @@ export default {
     flex-shrink: 0;
   }
 
-  .recentlyViewed .recentList {
+  .quickRow .quickList {
     display: flex;
     gap: 6px;
     overflow-x: auto;
     flex: 1;
     scrollbar-width: none;
   }
-  .recentlyViewed .recentList::-webkit-scrollbar {
+  .quickRow .quickList::-webkit-scrollbar {
     display: none;
   }
 
-  .recentlyViewed .imgContainer {
+  .quickRow .imgContainer {
     flex-shrink: 0;
     width: 44px;
     height: 44px;
@@ -75,11 +85,11 @@ export default {
     border: 1px solid transparent;
     transition: border-color 0.15s;
   }
-  .recentlyViewed .imgContainer:hover {
+  .quickRow .imgContainer:hover {
     border-color: var(--accent);
   }
 
-  .recentlyViewed .recentClear {
+  .quickRow .quickClear {
     flex-shrink: 0;
     font: inherit;
     font-size: 13px;
@@ -91,7 +101,7 @@ export default {
     cursor: pointer;
     transition: border-color 0.15s, color 0.15s;
   }
-  .recentlyViewed .recentClear:hover {
+  .quickRow .quickClear:hover {
     color: var(--accent-hover);
     border-color: var(--accent);
   }

@@ -1,7 +1,22 @@
 <template>
   <div class="objectInspector">
     <div class="info">
-      <h2>{{object.baseName()}}</h2>
+      <h2>
+        {{object.baseName()}}
+        <button
+          type="button"
+          class="pinButton"
+          :class="{pinned}"
+          :title="pinned ? 'Unpin' : 'Pin'"
+          :aria-label="pinned ? 'Unpin' : 'Pin'"
+          :aria-pressed="pinned ? 'true' : 'false'"
+          v-tippy
+          @click="togglePin">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" />
+          </svg>
+        </button>
+      </h2>
       <h3 v-if="object.subName()">{{object.subName()}}</h3>
       <ObjectImage :object="object" scaleUpTo="128" />
       <h3 v-if="!object.data">Loading...</h3>
@@ -122,6 +137,7 @@
 import GameObject from '../models/GameObject';
 import Biome from '../models/Biome';
 import History from '../models/History';
+import Favourites from '../models/Favourites';
 
 import ObjectImage from './ObjectImage';
 import BiomeImage from './BiomeImage';
@@ -150,6 +166,9 @@ export default {
     }
   },
   computed: {
+    pinned() {
+      return Favourites.state.ids.includes(this.object.id);
+    },
     spawnText() {
       return this.object.spawnText();
     },
@@ -278,6 +297,9 @@ export default {
     },
   },
   methods: {
+    togglePin() {
+      Favourites.toggle(this.object);
+    },
     soundPath(id, extension) {
       return `${global.staticPath}/sounds/${id}.${extension}`;
     },
@@ -324,6 +346,30 @@ export default {
 
     padding-bottom: 30px;
   }
+  .objectInspector .pinButton {
+    background: none;
+    border: none;
+    padding: 4px;
+    margin-left: 4px;
+    vertical-align: -3px;
+    cursor: pointer;
+    line-height: 0;
+  }
+  .objectInspector .pinButton svg {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    transition: fill 0.15s, stroke 0.15s;
+  }
+  .objectInspector .pinButton:hover svg {
+    stroke: var(--accent-hover);
+  }
+  .objectInspector .pinButton.pinned svg {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+
   .objectInspector .info > h2 {
     text-align: center;
     font-weight: bolder;

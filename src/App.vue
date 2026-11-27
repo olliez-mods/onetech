@@ -34,7 +34,7 @@
       </div>
 
       <ObjectSearch />
-      <RecentlyViewed />
+      <QuickAccess />
 
       <router-view />
     </div>
@@ -46,7 +46,7 @@ import GameObject from './models/GameObject';
 import Biome from './models/Biome';
 
 import ObjectSearch from './components/ObjectSearch';
-import RecentlyViewed from './components/RecentlyViewed';
+import QuickAccess from './components/QuickAccess';
 import ObjectBrowser from './components/ObjectBrowser';
 import ObjectInspector from './components/ObjectInspector';
 import TechTree from './components/TechTree';
@@ -60,12 +60,24 @@ export default {
   name: 'app',
   components: {
     ObjectSearch,
-    RecentlyViewed,
+    QuickAccess,
   },
   data () {
     return {
       loading: true,
+      navigations: 0,
     }
+  },
+  mounted () {
+    window.addEventListener("keydown", this.handleShortcut);
+  },
+  watch: {
+    "$route"() {
+      this.navigations++;
+    },
+  },
+  beforeDestroy () {
+    window.removeEventListener("keydown", this.handleShortcut);
   },
   beforeMount () {
     this.redirectOldHash();
@@ -108,6 +120,31 @@ export default {
     }
   },
   methods: {
+    // "/" or Ctrl/Cmd+K: search, Backspace: go back (Esc is handled by the search box)
+    handleShortcut(event) {
+      if (event.defaultPrevented || event.altKey) return;
+      const search = document.querySelector(".objectSearch input[type=search]");
+      const active = document.activeElement;
+      const typing = active && (active.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName));
+      const commandK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() == "k";
+
+      if (commandK || (event.key == "/" && !typing && !event.ctrlKey && !event.metaKey)) {
+        if (!search) return;
+        event.preventDefault();
+        search.focus();
+        search.select();
+      } else if (event.key == "Backspace" && !typing && !event.ctrlKey && !event.metaKey && this.$route.path != "/") {
+        event.preventDefault();
+        // Landed directly on this page: go home rather than leaving the site
+        if (this.navigations > 0) {
+          // The route watcher adds one back, so this nets to one step back
+          this.navigations -= 2;
+          this.$router.back();
+        } else {
+          this.$router.push("/");
+        }
+      }
+    },
     redirectOldHash() {
       if (!window.location.hash) return;
       const path = window.location.hash.substr(1).split("/");
