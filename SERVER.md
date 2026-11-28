@@ -67,6 +67,18 @@ gzip_disable "MSIE [1-6].(?!.*SV1)";
 Make sure to setup onetech.info domain to point to the droplet.
 
 
+## Link Previews (Embeds)
+
+Chat apps build link previews from the page HTML and do not run JavaScript, so `node process` writes a real page for every object, with Open Graph tags:
+
+* `public/<id>-<Name>/index.html`: the normal `index.html` plus the preview tags
+* `public/static/embeds/<id>.jpg`: a 1200x630 card with the sprite, name and stats
+
+The nginx config above already serves these (`try_files $uri $uri/ /index.html`), and browsers still load the full app from them. The tags need absolute URLs, so set `ONETECH_SITE_URL` in your `.env.<site>` file. Without it the embeds are skipped. Use `node process noembeds` to skip them on a run.
+
+The card font is Bitter if `process/fonts/Bitter-Regular.ttf` and `Bitter-Bold.ttf` exist, otherwise Georgia or any serif font installed on the machine (on Linux, `sudo apt-get install fonts-dejavu`).
+
+
 ## Process Script
 
 Run this to install [ImageMagick](https://www.imagemagick.org/script/index.php) and Cairo for the [node-canvas](https://github.com/Automattic/node-canvas/blob/v1.x/Readme.md).

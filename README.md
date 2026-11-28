@@ -60,6 +60,9 @@ node process sounds
 
 # or process without generating sprites
 node process
+
+# skip the link preview pages and cards (see SERVER.md)
+node process noembeds
 ```
 
 

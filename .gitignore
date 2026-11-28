@@ -19,4 +19,5 @@ static-edge
 static-dev
 sitemap.xml
 robots.txt
+/public/[0-9]*/
 dist

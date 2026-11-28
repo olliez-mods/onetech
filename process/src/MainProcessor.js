@@ -80,6 +80,11 @@ class MainProcessor {
     if (version) {
       console.log("Generating sitemap...");
       gameData.generateSitemap();
+
+      if (this.doEmbeds) {
+        console.log("Generating embeds...");
+        gameData.generateEmbeds();
+      }
       return null;
     }
 

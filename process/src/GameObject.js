@@ -40,8 +40,27 @@ class GameObject {
   }
 
   parseName(name) {
-    if (name)
+    if (name) {
       this.data.name = name.replace('#', ' - ');
+      this.parseTags(name);
+    }
+  }
+
+  // Tags in the description, as read by the game's objectBank.cpp
+  parseTags(description) {
+    const number = regex => {
+      const match = description.match(regex);
+      return match ? parseInt(match[1]) : null;
+    };
+    const maxPickupAge = number(/maxPickupAge_(\d+)/);
+    if (maxPickupAge !== null) this.data.maxPickupAge = maxPickupAge;
+    const alcohol = number(/\+alcohol(\d+)/);
+    if (alcohol) this.data.alcohol = alcohol;
+    const famUseDist = number(/\+famUse(\d+)/);
+    if (famUseDist) this.data.famUseDist = famUseDist;
+    if (description.includes("&writable")) this.data.writable = true;
+    if (description.includes("+fly")) this.data.isFlying = true;
+    else if (description.includes("+land")) this.data.isFlightLanding = true;
   }
 
   parseLine(line) {
@@ -164,6 +183,32 @@ class GameObject {
 
     if (this.data.blocksWalking == 1) {
       result.blocksWalking = true;
+    }
+
+    if (this.data.heldInHand == 2) {
+      result.rideable = true;
+    }
+
+    if (this.data.maxPickupAge !== undefined) {
+      result.maxPickupAge = this.data.maxPickupAge;
+    }
+
+    if (this.data.alcohol) {
+      result.alcohol = this.data.alcohol;
+    }
+
+    if (this.data.famUseDist) {
+      result.famUseDist = this.data.famUseDist;
+    }
+
+    if (this.data.writable) {
+      result.writable = true;
+    }
+
+    if (this.data.isFlying) {
+      result.flying = true;
+    } else if (this.data.isFlightLanding) {
+      result.flightLanding = true;
     }
 
     const sounds = this.sounds();

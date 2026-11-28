@@ -20,6 +20,7 @@ const SpriteProcessor = require('./SpriteProcessor');
 const ObjectFilters = require('./ObjectFilters');
 const ObjectBadges = require('./ObjectBadges');
 const SitemapGenerator = require('./SitemapGenerator');
+const EmbedGenerator = require('./EmbedGenerator');
 
 class GameData {
   constructor(processDir, dataDir, staticDir) {
@@ -280,6 +281,14 @@ class GameData {
   generateSitemap() {
     var generator = new SitemapGenerator(this.processDir + "/../");
     generator.generate(Object.values(this.objects), this.biomes);
+  }
+
+  generateEmbeds() {
+    const generator = new EmbedGenerator({
+      rootDir: this.processDir + "/../",
+      staticDir: this.staticDir,
+    });
+    generator.generate(Object.values(this.objects));
   }
 
   unprocessedVersion(staticDir, force) {

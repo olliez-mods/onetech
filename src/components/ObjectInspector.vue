@@ -77,6 +77,12 @@
         <li v-if="sizeText">{{sizeText}}</li>
         <li v-if="containerText">{{containerText}}</li>
         <li v-if="object.data.blocksWalking">Blocks walking</li>
+        <li v-if="object.data.rideable">Rideable</li>
+        <li v-if="object.data.flying">Flight: Flying</li>
+        <li v-if="object.data.flightLanding">Flight: Landing strip</li>
+        <li v-if="object.data.famUseDist">Homeland radius: {{object.data.famUseDist}} tiles</li>
+        <li v-if="object.data.alcohol">Alcohol: {{object.data.alcohol}}</li>
+        <li v-if="object.data.writable">Writable</li>
         <li v-if="object.data.deadlyDistance">Deadly</li>
         <li v-if="difficultyText">
           Difficulty: {{difficultyText}}
@@ -274,6 +280,8 @@ export default {
     },
     pickupText() {
       if (!this.object.data.minPickupAge) return;
+      if (this.object.data.maxPickupAge !== undefined)
+        return `Pickup at Age: ${this.object.data.minPickupAge} to ${this.object.data.maxPickupAge}`;
       return `Pickup at Age: ${this.object.data.minPickupAge}`;
     },
     isLetterOrSign() {
