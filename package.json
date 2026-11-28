@@ -7,7 +7,9 @@
   "private": true,
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--openssl-legacy-provider NODE_ENV=development webpack-dev-server --open --hot",
-    "build": "cross-env NODE_OPTIONS=--openssl-legacy-provider NODE_ENV=production webpack --progress --hide-modules"
+    "build": "cross-env NODE_OPTIONS=--openssl-legacy-provider NODE_ENV=production webpack --progress --hide-modules",
+    "serve": "node server/server.js",
+    "test:server": "node server/test.js"
   },
   "dependencies": {
     "jade": "^1.11.0",

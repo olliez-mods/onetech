@@ -79,6 +79,25 @@ The nginx config above already serves these (`try_files $uri $uri/ /index.html`)
 Cards are drawn with `@napi-rs/canvas`, which ships prebuilt binaries and needs no extra system libraries. The font is Bitter (the site's font, SIL Open Font License), bundled in `process/fonts`, so cards look the same on every machine.
 
 
+## Static Servers (without nginx)
+
+The built site is plain files, so anything that serves a folder works. The repo has two small servers that behave identically, so use whichever runtime you have:
+
+```
+node server/server.js        # or: npm run serve
+python3 server/server.py     # standard library only, no pip install
+```
+
+Both serve `public/` on `127.0.0.1:5100`. Change that with `--port`, `--host` and `--root`, or with `ONETECH_PORT`, `ONETECH_HOST` and `ONETECH_ROOT` (also readable from `.env.<site>`). The host stays on localhost so that only a reverse proxy on the same machine can reach it.
+
+* a file is served as is, a folder by its `index.html` (the embed pages), and any other path without a file extension gets the main `index.html` so app routes work
+* a missing path that looks like a file (`/static/missing.png`) is a real 404
+* GET and HEAD only, byte ranges for audio, ETag and Last-Modified, no dotfiles, nothing outside `public/`
+* no compression: put it behind a proxy that does that if you want it
+
+`npm run test:server` runs the same checks against both servers, so a change to one should be matched in the other.
+
+
 ## Process Script
 
 Run this to install [ImageMagick](https://www.imagemagick.org/script/index.php) and Cairo for the [node-canvas](https://github.com/Automattic/node-canvas/blob/v1.x/Readme.md).
