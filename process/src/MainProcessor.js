@@ -1,6 +1,7 @@
 "use strict";
 
 const GameData = require('./GameData');
+const ChangeLog = require('./ChangeLog');
 
 class MainProcessor {
   constructor(processDir) {
@@ -20,6 +21,11 @@ class MainProcessor {
 
   gitUrl() {
     return process.env.ONETECH_PROCESS_GIT_URL || "https://github.com/jasonrohrer/OneLifeData7.git";
+  }
+
+  // The newest release, found from the data repo's tags without processing anything
+  latestReleasedVersion() {
+    return new ChangeLog(this.dataDir(), {}, true).lastReleasedVersion();
   }
 
   process(version) {
