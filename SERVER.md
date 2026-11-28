@@ -76,7 +76,7 @@ Chat apps build link previews from the page HTML and do not run JavaScript, so `
 
 The nginx config above already serves these (`try_files $uri $uri/ /index.html`), and browsers still load the full app from them. The tags need absolute URLs, so set `ONETECH_SITE_URL` in your `.env.<site>` file. Without it the embeds are skipped. Use `node process noembeds` to skip them on a run.
 
-The card font is Bitter if `process/fonts/Bitter-Regular.ttf` and `Bitter-Bold.ttf` exist, otherwise Georgia or any serif font installed on the machine (on Linux, `sudo apt-get install fonts-dejavu`).
+Cards are drawn with `@napi-rs/canvas`, which ships prebuilt binaries and needs no extra system libraries. The font is Bitter (the site's font, SIL Open Font License), bundled in `process/fonts`, so cards look the same on every machine.
 
 
 ## Process Script

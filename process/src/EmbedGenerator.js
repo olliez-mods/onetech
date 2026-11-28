@@ -8,7 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const NodeCanvas = require('canvas');
+const { createCanvas, Image, GlobalFonts } = require('@napi-rs/canvas');
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -23,20 +23,23 @@ const COLORS = {
   accent: '#e0a040',
 };
 
-// Drop Bitter-Regular.ttf and Bitter-Bold.ttf into process/fonts to match the site;
-// otherwise the card falls back to a serif that is installed on the machine.
+// Bitter (the site's font, SIL OFL, see process/fonts/OFL.txt) is bundled so the cards look the
+// same on every machine. If the files are missing the card falls back to an installed serif.
 const FONT_DIR = path.join(__dirname, '..', 'fonts');
 const FONT = 'Bitter, Georgia, "DejaVu Serif", serif';
+// The Bold file gets its own family name: with both weights under "Bitter" the renderer
+// picks the Bold file for everything.
+const FONT_BOLD = '"Bitter Bold", Georgia, "DejaVu Serif", serif';
 let fontsRegistered = false;
 
 function registerFonts() {
   if (fontsRegistered) return;
   fontsRegistered = true;
-  const files = [['Bitter-Regular.ttf', 'normal'], ['Bitter-Bold.ttf', 'bold']];
-  for (const [file, weight] of files) {
+  const files = [['Bitter-Regular.ttf', 'Bitter'], ['Bitter-Bold.ttf', 'Bitter Bold']];
+  for (const [file, family] of files) {
     const fontPath = path.join(FONT_DIR, file);
     if (fs.existsSync(fontPath))
-      NodeCanvas.registerFont(fontPath, { family: 'Bitter', weight });
+      GlobalFonts.registerFromPath(fontPath, family);
   }
 }
 
@@ -189,7 +192,7 @@ class EmbedGenerator {
     this.gameName = process.env.ONETECH_MOD_NAME || "One Hour One Life";
     this.siteUrl = (process.env.ONETECH_SITE_URL || "").replace(/\/+$/, "");
     registerFonts();
-    this.canvas = NodeCanvas.createCanvas(WIDTH, HEIGHT);
+    this.canvas = createCanvas(WIDTH, HEIGHT);
   }
 
   generate(objects) {
@@ -277,7 +280,7 @@ class EmbedGenerator {
     const spritePath = path.join(this.staticDir, "sprites", `obj_${object.id}.png`);
     if (!fs.existsSync(spritePath))
       return false;
-    const sprite = new NodeCanvas.Image();
+    const sprite = new Image();
     sprite.src = fs.readFileSync(spritePath);
 
     const g = this.canvas.getContext("2d");
@@ -288,7 +291,7 @@ class EmbedGenerator {
     this.drawSprite(g, sprite);
     this.drawText(g, object);
 
-    fs.writeFileSync(path.join(this.cardDir, `${object.id}.jpg`), this.canvas.toBuffer("image/jpeg", { quality: 0.9 }));
+    fs.writeFileSync(path.join(this.cardDir, `${object.id}.jpg`), this.canvas.toBuffer("image/jpeg", 90));
     return true;
   }
 
@@ -312,16 +315,16 @@ class EmbedGenerator {
     g.textBaseline = "alphabetic";
 
     g.fillStyle = COLORS.accent;
-    g.font = `bold 28px ${FONT}`;
+    g.font = `bold 28px ${FONT_BOLD}`;
     g.fillText(this.truncate(g, this.gameName.toUpperCase(), maxWidth), left, 105);
 
     g.fillStyle = COLORS.text;
     const name = this.baseName(object);
     let size = 72;
-    g.font = `bold ${size}px ${FONT}`;
+    g.font = `bold ${size}px ${FONT_BOLD}`;
     while (g.measureText(name).width > maxWidth && size > 52) {
       size -= 4;
-      g.font = `bold ${size}px ${FONT}`;
+      g.font = `bold ${size}px ${FONT_BOLD}`;
     }
     // Names that still don't fit wrap onto a second line
     const nameLines = this.wrap(g, name, maxWidth, 2);
