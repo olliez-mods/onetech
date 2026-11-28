@@ -166,6 +166,7 @@ class GameData {
     for (let version of versions) {
       const path = `versions/${version.id}.json`;
       if (version.isUnreleased() || version.id > 0 && !fs.existsSync(this.staticDir + "/" + path)) {
+        console.log(`  Exporting version ${version.id}...`);
         this.saveJSON(path, version.jsonData());
       }
     }

@@ -9,6 +9,10 @@ on:
         description: Site to build (reads .env.<site>)
         type: string
         default: test
+      rebuild_versions:
+        description: Ignore the saved version history and rebuild it from scratch
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       site:
@@ -23,6 +27,10 @@ on:
         description: Branch or tag of the code repo (empty = its default branch)
         type: string
         default: ""
+      rebuild_versions:
+        description: Ignore the saved version history and rebuild it from scratch
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,6 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ONETECH_SITE: ${{ inputs.site }}
+      CACHE_VERSION: "1"
     steps:
       # In a reusable workflow a plain checkout gets the calling repo, so name the code repo
       - uses: actions/checkout@v4
@@ -67,8 +76,30 @@ jobs:
           npm ci
           npm ci --prefix process
 
+      # Version history takes the longest to build and finished versions never change, so keep it.
+      # The key includes a hash of the processor code and the site config: change either and the
+      # old history is not reused. Bump CACHE_VERSION below to force a rebuild by hand.
+      - name: Restore version history
+        if: ${{ !inputs.rebuild_versions }}
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            public/static/versions
+            public/static-edge/versions
+          key: versions-${{ env.CACHE_VERSION }}-${{ inputs.site }}-${{ hashFiles('process/src/**', 'process/package-lock.json', format('.env.{0}', inputs.site)) }}-${{ github.run_id }}
+          restore-keys: |
+            versions-${{ env.CACHE_VERSION }}-${{ inputs.site }}-${{ hashFiles('process/src/**', 'process/package-lock.json', format('.env.{0}', inputs.site)) }}-
+
       - name: Download and process game data
         run: node process download
+
+      - name: Save version history
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            public/static/versions
+            public/static-edge/versions
+          key: versions-${{ env.CACHE_VERSION }}-${{ inputs.site }}-${{ hashFiles('process/src/**', 'process/package-lock.json', format('.env.{0}', inputs.site)) }}-${{ github.run_id }}
 
       - name: Build site
         run: npm run build
