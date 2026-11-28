@@ -152,11 +152,14 @@ export default {
         path.unshift([path.shift(), path.shift()].join("-"));
       this.$router.replace("/" + path.join("/"));
     },
+    // The unreleased site lives at edge.<host>, next to the released one
     unreleasedContentUrl() {
-      return "https://edge.onetech.info" + window.location.pathname;
+      const { protocol, host, pathname } = window.location;
+      return protocol + "//edge." + host + pathname;
     },
     releasedContentUrl() {
-      return "https://onetech.info" + window.location.pathname;
+      const { protocol, host, pathname } = window.location;
+      return protocol + "//" + host.replace(/^edge\./, "") + pathname;
     }
   },
   metaInfo: {

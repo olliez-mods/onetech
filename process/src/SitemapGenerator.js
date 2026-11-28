@@ -11,7 +11,13 @@ class SitemapGenerator {
   }
 
   generate(objects, biomes) {
-    const sitemap = sm.createSitemap({hostname: 'https://onetech.info'});
+    const siteUrl = (process.env.ONETECH_SITE_URL || "").replace(/\/+$/, "");
+    if (!siteUrl) {
+      console.warn("ONETECH_SITE_URL is not set, skipping sitemap and robots.txt");
+      return;
+    }
+
+    const sitemap = sm.createSitemap({hostname: siteUrl});
 
     sitemap.add({url: "/"});
 
@@ -36,6 +42,7 @@ class SitemapGenerator {
     }
 
     fs.writeFileSync(this.rootDir + "public/sitemap.xml", sitemap.toString());
+    fs.writeFileSync(this.rootDir + "public/robots.txt", `Sitemap: ${siteUrl}/sitemap.xml\n`);
   }
 }
 
