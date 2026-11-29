@@ -103,6 +103,12 @@
           <router-link to="/versions/unreleased">Unreleased</router-link>
         </li>
       </ul>
+      <details class="attributes" v-if="object.data && object.data.attributes">
+        <summary>More attributes ({{object.data.attributes.length}})</summary>
+        <ul>
+          <li v-for="attribute in object.data.attributes" :key="attribute">{{attribute}}</li>
+        </ul>
+      </details>
     </div>
     <div class="transitionsPanels" v-if="object.data">
       <div class="transitionsPanel" v-if="object.data.transitionsToward.length > 0 || object.data.mapChance || object.data.serverSpawn">
@@ -497,6 +503,17 @@ export default {
   .objectInspector .info li {
     text-align: center;
     padding: 2px 0;
+  }
+  .objectInspector .info .attributes {
+    margin-top: 10px;
+    font-size: 0.9em;
+    summary {
+      cursor: pointer;
+      opacity: 0.75;
+    }
+    ul {
+      margin-top: 4px;
+    }
   }
   .objectInspector .info li .details {
     color: var(--muted);

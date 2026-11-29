@@ -211,6 +211,11 @@ class GameObject {
       result.flightLanding = true;
     }
 
+    const attributes = this.attributes();
+    if (attributes.length > 0) {
+      result.attributes = attributes;
+    }
+
     const sounds = this.sounds();
     if (sounds.length > 0) {
       result.sounds = sounds;
@@ -233,6 +238,39 @@ class GameObject {
       result.recipe = recipe.jsonData();
     }
 
+    return result;
+  }
+
+  // Everything in the object file that the standard stats do not already cover, as readable
+  // strings. Only values that differ from the default are listed. A field this code has never
+  // seen is listed as "name: value" so that new data shows up without any code changes.
+  attributes() {
+    const d = this.data;
+    const result = [];
+    const on = (key, text) => { if (d[key] == 1) result.push(text); };
+
+    on("person", "Person");
+    on("male", "Male");
+    on("noSpawn", "Not spawned for new players");
+    on("floor", "Floor");
+    on("floorHugging", "Hugs the floor");
+    on("sideAccess", "Accessible from the side");
+    on("noFlip", "Cannot be flipped");
+    on("homeMarker", "Home marker");
+    on("deathMarker", "Death marker");
+    on("slotsLocked", "Slots locked");
+    if (d.heldInHand == 1) result.push("Held in hand");
+    if (d.timeStretch && d.timeStretch != 1) result.push(`Container time stretch: ${d.timeStretch}`);
+    if (d.rValue > 0 && !(d.floor == 1 || d.blocksWalking == 1 || d.clothing != "n")) {
+      result.push(`Insulation: ${Math.round(d.rValue * 100)}%`);
+    }
+    if (d.useDistance > 1 && !(d.deadlyDistance > 1)) result.push(`Use distance: ${d.useDistance} tiles`);
+
+    for (let key of Object.keys(d)) {
+      if (GameObject.KNOWN_ATTRIBUTES.has(key)) continue;
+      const value = Array.isArray(d[key]) ? d[key].join(", ") : d[key];
+      if (value !== 0 && value !== "" && value !== "0" && value !== false) result.push(`${key}: ${value}`);
+    }
     return result;
   }
 
@@ -367,5 +405,21 @@ class GameObject {
       return parts[this.data.clothing]*this.data.rValue;
   }
 }
+
+// Fields of the object file that are shown elsewhere, are handled in attributes() above, or only
+// describe how the object is drawn
+GameObject.KNOWN_ATTRIBUTES = new Set([
+  "id", "name", "containable", "containSize", "vertSlotRot", "minPickupAge", "permanent", "noFlip",
+  "sideAccess", "heldInHand", "blocksWalking", "leftBlockingRadius", "rightBlockingRadius",
+  "drawBehindPlayer", "mapChance", "biomes", "heatValue", "rValue", "person", "noSpawn", "male",
+  "deathMarker", "homeMarker", "floor", "floorHugging", "foodValue", "speedMult", "heldOffset",
+  "clothing", "clothingOffset", "deadlyDistance", "useDistance", "sounds", "creationSoundInitialOnly",
+  "creationSoundForce", "numSlots", "timeStretch", "slotSize", "slotsLocked", "slotPos", "vertSlotRot",
+  "numSprites", "numUses", "useChance", "useVanishIndex", "useAppearIndex", "pixHeight", "headIndex",
+  "bodyIndex", "backFootIndex", "frontFootIndex", "spritesDrawnBehind", "spritesAdditiveBlend",
+  "invisCont", "author", "maxPickupAge", "alcohol", "famUseDist", "writable", "isFlying",
+  "isFlightLanding", "eyesOffset", "ageRange", "pos", "rot", "hFlip", "color", "parent",
+  "invisHolding", "invisWorn", "vert", "behindSlots", "spriteID",
+]);
 
 module.exports = GameObject;
