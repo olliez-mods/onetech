@@ -83,7 +83,7 @@ class MainProcessor {
     console.log("Exporting biomes...");
     gameData.exportBiomes();
 
-    if (version) {
+    if (version || process.env.ONETECH_MOD_NAME) {
       console.log("Generating sitemap...");
       gameData.generateSitemap();
 
@@ -91,10 +91,6 @@ class MainProcessor {
         console.log("Generating embeds...");
         gameData.generateEmbeds();
       }
-      return null;
-    }
-
-    if (process.env.ONETECH_MOD_NAME) {
       return null;
     }
 

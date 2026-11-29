@@ -7,7 +7,7 @@
 //   node server/server.js [--port 5100] [--host 127.0.0.1] [--root path/to/public]
 //
 // Settings can also come from ONETECH_PORT, ONETECH_HOST and ONETECH_ROOT
-// (including from .env.<site> when the dotenv package is installed).
+// (including from .env when the dotenv package is installed).
 //
 // Behaviour:
 //   - a file is served as is

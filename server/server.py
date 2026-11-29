@@ -6,7 +6,7 @@ server.js does exactly the same job; run whichever you have. See SERVER.md.
     python3 server/server.py [--port 5100] [--host 127.0.0.1] [--root path/to/public]
 
 Settings can also come from ONETECH_PORT, ONETECH_HOST and ONETECH_ROOT, or from the
-.env.<site> file selected by ONETECH_SITE (default ohol).
+.env file at the project root (ONETECH_ENV_FILE picks another).
 
 Behaviour:
   - a file is served as is
@@ -29,8 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def load_env_file():
     # Same file the Node tools read. Real environment variables win over the file.
-    site = os.environ.get("ONETECH_SITE", "ohol")
-    path = os.path.join(HERE, "..", f".env.{site}")
+    path = os.path.join(HERE, "..", os.environ.get("ONETECH_ENV_FILE", ".env"))
     try:
         with open(path, encoding="utf-8") as f:
             for line in f:

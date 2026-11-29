@@ -74,7 +74,7 @@ Chat apps build link previews from the page HTML and do not run JavaScript, so `
 * `public/<id>-<Name>/index.html`: the normal `index.html` plus the preview tags
 * `public/static/embeds/<id>.jpg`: a 1200x630 card with the sprite, name and stats
 
-The nginx config above already serves these (`try_files $uri $uri/ /index.html`), and browsers still load the full app from them. The tags need absolute URLs, so set `ONETECH_SITE_URL` in your `.env.<site>` file. Without it the embeds are skipped. Use `node process noembeds` to skip them on a run.
+The nginx config above already serves these (`try_files $uri $uri/ /index.html`), and browsers still load the full app from them. The tags need absolute URLs, so set `ONETECH_SITE_URL` in your `.env` file. Without it the embeds are skipped. Use `node process noembeds` to skip them on a run.
 
 Cards are drawn with `@napi-rs/canvas`, which ships prebuilt binaries and needs no extra system libraries. The font is Bitter (the site's font, SIL Open Font License), bundled in `process/fonts`, so cards look the same on every machine.
 
@@ -88,7 +88,7 @@ node server/server.js        # or: npm run serve
 python3 server/server.py     # standard library only, no pip install
 ```
 
-Both serve `public/` on `127.0.0.1:5100`. Change that with `--port`, `--host` and `--root`, or with `ONETECH_PORT`, `ONETECH_HOST` and `ONETECH_ROOT` (also readable from `.env.<site>`). The host stays on localhost so that only a reverse proxy on the same machine can reach it.
+Both serve `public/` on `127.0.0.1:5100`. Change that with `--port`, `--host` and `--root`, or with `ONETECH_PORT`, `ONETECH_HOST` and `ONETECH_ROOT` (also readable from `.env`). The host stays on localhost so that only a reverse proxy on the same machine can reach it.
 
 * a file is served as is, a folder by its `index.html` (the embed pages), and any other path without a file extension gets the main `index.html` so app routes work
 * a missing path that looks like a file (`/static/missing.png`) is a real 404

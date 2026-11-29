@@ -1,9 +1,9 @@
-// Loads .env.<site> (ONETECH_SITE, default "ohol"). Real environment variables win over the file.
+// Loads the .env file at the project root (copy .env.example to .env). ONETECH_ENV_FILE picks a
+// different file. Real environment variables win over the file.
 const fs = require('fs');
 const path = require('path');
 
-const site = process.env.ONETECH_SITE || 'ohol';
-const file = path.join(__dirname, `.env.${site}`);
+const file = path.resolve(__dirname, process.env.ONETECH_ENV_FILE || '.env');
 
 if (fs.existsSync(file)) {
   require('dotenv').config({ path: file, quiet: true });
