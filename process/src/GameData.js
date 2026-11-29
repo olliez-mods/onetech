@@ -258,9 +258,33 @@ class GameData {
     }
   }
 
+  // Sprites are composed by workers that each stop once they have grown past a memory limit and
+  // are replaced by a fresh one, because the canvas library leaks native memory that only a
+  // process exit gives back (see SpriteWorker.js). ONETECH_SPRITE_MEMORY_MB sets the limit
+  // (default 1500); 0 does everything in this process.
   processSprites() {
-    const processor = new SpriteProcessor(this.dataDir + "/sprites", this.staticDir + "/sprites")
-    processor.process(this.objects)
+    if (!parseInt(process.env.ONETECH_SPRITE_MEMORY_MB || "1500")) {
+      const processor = new SpriteProcessor(this.dataDir + "/sprites", this.staticDir + "/sprites")
+      processor.process(this.objects)
+      return;
+    }
+
+    const total = Object.keys(this.objects).length;
+    let from = 0;
+    while (from < total) {
+      const args = [__dirname + "/SpriteWorker.js", this.dataDir, this.staticDir, from];
+      const result = spawnSync(process.execPath, args, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 20 });
+      if (result.error) throw result.error;
+      // The worker prints "NEXT <index>" when it stops at its memory limit; the rest is its log
+      const lines = result.stdout.split("\n");
+      const nextLine = lines.find(line => line.startsWith("NEXT "));
+      process.stdout.write(lines.filter(line => !line.startsWith("NEXT ")).join("\n"));
+      if (result.status == 0) return;
+      const resume = result.status == 75 && nextLine ? Number(nextLine.slice(5)) : 0;
+      if (!resume || resume <= from)
+        throw new Error(`Sprite worker failed at object ${from} (exit ${result.status})`);
+      from = resume;
+    }
   }
 
   eachFileInDir(dirName, extension, callback) {
