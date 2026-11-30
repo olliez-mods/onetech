@@ -1,0 +1,15 @@
+#!/bin/bash
+# Pulls the latest code and game data, then reprocesses only what changed and rebuilds the site.
+# Usage: ./update          incremental: new or changed sprites and sounds only
+#        ./update full     redo every sprite and sound
+# The two passes run as separate commands because a full pass can use around 11 GB of memory.
+set -e
+cd "$(dirname "$0")"
+[ -d "$HOME/OHOL_Services/tech/.node/bin" ] && export PATH="$HOME/OHOL_Services/tech/.node/bin:$PATH"
+git pull --ff-only
+npm ci
+(cd process && npm ci)
+node process download noembeds $1   # the unreleased pass, also pulls the game data
+node process release $1            # the released pass
+npm run build
+echo "Done: $(date)"

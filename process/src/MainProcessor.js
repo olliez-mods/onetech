@@ -28,6 +28,10 @@ class MainProcessor {
     return new ChangeLog(this.dataDir(), {}, true).lastReleasedVersion();
   }
 
+  download() {
+    new GameData(this.processDir, this.dataDir(), this.staticDir(false)).download(this.gitUrl());
+  }
+
   process(version) {
     const gameData = new GameData(this.processDir, this.dataDir(), this.staticDir(!version));
 
@@ -60,6 +64,8 @@ class MainProcessor {
 
     gameData.prepareStaticDir();
 
+    gameData.loadChanges();
+
     if (this.doSprites) {
       console.log("Converting sprite images...");
       gameData.convertSpriteImages();
@@ -82,6 +88,8 @@ class MainProcessor {
 
     console.log("Exporting biomes...");
     gameData.exportBiomes();
+
+    if (this.doSprites && this.doSounds) gameData.saveState();
 
     if (version || process.env.ONETECH_MOD_NAME) {
       console.log("Generating sitemap...");

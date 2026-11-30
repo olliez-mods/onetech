@@ -17,8 +17,9 @@ const limit = parseInt(process.env.ONETECH_SPRITE_MEMORY_MB || "1500") * 1048576
 
 const gameData = new GameData(__dirname + "/..", dataDir, staticDir);
 gameData.importObjects();
+gameData.loadChanges();
 
-const ids = Object.keys(gameData.objects); // same order in every worker, same data folder
+const ids = gameData.spriteObjectIds(); // same list in every worker, same data folder
 const processor = new SpriteProcessor(dataDir + "/sprites", staticDir + "/sprites");
 
 let next = Number(from);

@@ -8,6 +8,7 @@ function runTool(cmd, args) {
   if (result.status !== 0) throw new Error(`"${cmd}" failed on ${args[0]}: ${result.stderr}`);
 }
 const fs = require('fs');
+const crypto = require('crypto');
 const _ = require('lodash');
 
 const GameObject = require('./GameObject');
@@ -35,7 +36,7 @@ class GameData {
   download(gitURL) {
     if (fs.existsSync(this.dataDir)) {
       this.checkoutMaster();
-      spawnSync("git", ["pull"], {cwd: this.dataDir});
+      spawnSync("git", ["pull", "--tags"], {cwd: this.dataDir});
     } else {
       spawnSync("git", ["clone", "-c", "core.autocrlf=false", gitURL, this.dataDir]);
     }
@@ -221,6 +222,52 @@ class GameData {
     };
   }
 
+  // Which data files changed since the last finished run into this static folder. Null means
+  // everything (first run, "full", unreadable state, or the sprite code itself changed).
+  loadChanges() {
+    this.changed = null;
+    if (process.env.ONETECH_FULL || !fs.existsSync(this.stateFile())) return;
+    try {
+      const state = JSON.parse(fs.readFileSync(this.stateFile(), "utf8"));
+      if (state.code !== this.codeHash()) return;
+      const result = spawnSync("git", ["diff", "--name-only", state.commit, "HEAD"], {cwd: this.dataDir, encoding: "utf8"});
+      if (result.status === 0) this.changed = new Set(result.stdout.split("\n").filter(Boolean));
+    } catch (e) {}
+  }
+
+  saveState() {
+    const head = spawnSync("git", ["rev-parse", "HEAD"], {cwd: this.dataDir, encoding: "utf8"});
+    if (head.status !== 0) return;
+    fs.writeFileSync(this.stateFile(), JSON.stringify({commit: head.stdout.trim(), code: this.codeHash()}));
+  }
+
+  stateFile() {
+    return this.staticDir + "/.data-state.json";
+  }
+
+  codeHash() {
+    const hash = crypto.createHash("md5");
+    for (const file of ["SpriteProcessor.js", "Sprite.js"]) hash.update(fs.readFileSync(__dirname + "/" + file));
+    return hash.digest("hex");
+  }
+
+  needsConvert(dataPath, ...outputs) {
+    return !this.changed || this.changed.has(dataPath) || outputs.some(out => !fs.existsSync(out));
+  }
+
+  // Ids of the objects whose picture has to be redrawn: changed object file, changed sprite
+  // used by it, or no picture yet. The sprite workers must see the same list in the same order.
+  spriteObjectIds() {
+    const ids = Object.keys(this.objects);
+    if (!this.changed) return ids;
+    return ids.filter(id => {
+      const spriteChanged = sprite => this.changed.has(`sprites/${sprite.id}.tga`) || this.changed.has(`sprites/${sprite.id}.txt`);
+      return this.changed.has(`objects/${id}.txt`)
+        || !fs.existsSync(`${this.staticDir}/sprites/obj_${id}.png`)
+        || this.objects[id].sprites.some(spriteChanged);
+    });
+  }
+
   convertSpriteImages() {
     const dir = this.dataDir + "/sprites";
     for (var filename of fs.readdirSync(dir)) {
@@ -228,7 +275,7 @@ class GameData {
         const id = filename.split('.')[0];
         const inPath = dir + "/" + filename;
         const outPath = this.staticDir + "/sprites/sprite_" + id + ".png";
-        runTool("magick", [inPath, outPath]);
+        if (this.needsConvert("sprites/" + filename, outPath)) runTool("magick", [inPath, outPath]);
       }
     }
   }
@@ -240,7 +287,8 @@ class GameData {
         const name = filename.split('.')[0];
         const inPath = dir + "/" + filename;
         const outPath = this.staticDir + "/ground/" + name + ".png";
-        runTool("magick", [inPath, "-sigmoidal-contrast", "3,44%", "-level", "0%,108%,1.1", "-scale", "128x128", outPath]);
+        if (this.needsConvert("ground/" + filename, outPath))
+          runTool("magick", [inPath, "-sigmoidal-contrast", "3,44%", "-level", "0%,108%,1.1", "-scale", "128x128", outPath]);
       }
     }
   }
@@ -252,8 +300,10 @@ class GameData {
         const id = filename.split('.')[0];
         const inPath = dir + "/" + filename;
         const outPath = this.staticDir + "/sounds/" + id;
-        runTool("lame", ["--quiet", inPath, outPath + ".mp3"]);
-        runTool("sox", [inPath, outPath + ".ogg"]);
+        if (this.needsConvert("sounds/" + filename, outPath + ".mp3", outPath + ".ogg")) {
+          runTool("lame", ["--quiet", inPath, outPath + ".mp3"]);
+          runTool("sox", [inPath, outPath + ".ogg"]);
+        }
       }
     }
   }
@@ -265,11 +315,11 @@ class GameData {
   processSprites() {
     if (!parseInt(process.env.ONETECH_SPRITE_MEMORY_MB || "1500")) {
       const processor = new SpriteProcessor(this.dataDir + "/sprites", this.staticDir + "/sprites")
-      processor.process(this.objects)
+      for (const id of this.spriteObjectIds()) processor.processObject(this.objects[id]);
       return;
     }
 
-    const total = Object.keys(this.objects).length;
+    const total = this.spriteObjectIds().length;
     let from = 0;
     while (from < total) {
       const args = [__dirname + "/SpriteWorker.js", this.dataDir, this.staticDir, from];

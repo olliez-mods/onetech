@@ -49,8 +49,15 @@ npm install
 
 cd ..
 
-# run script including downloading latest data and processing sprites
+# run script including downloading latest data and processing sprites.
+# Only sprites and sounds that changed since the last run are converted
 node process download
+
+# the same, but redo every sprite and sound
+node process download full
+
+# pull the data and process only the latest released version
+node process release
 
 # if you want to re-process the sprites without downloading data
 node process sprites
