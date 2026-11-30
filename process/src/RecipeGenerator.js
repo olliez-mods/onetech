@@ -96,8 +96,13 @@ class RecipeGenerator {
     this.nodes = this.nodes.filter(n => n != node);
   }
 
-  addAvailableTool(object, parent, recursionCount) {
+  addAvailableTool(object, parent, recursionCount, seen = new Map()) {
     if (!object || object == parent.object || this.availableTools.includes(object)) return;
+
+    // Reaching an object again by an equal or longer path finds nothing new. Without this, objects
+    // that transition into each other branch out exponentially.
+    if (seen.has(object) && seen.get(object) <= recursionCount) return;
+    seen.set(object, recursionCount);
 
     if (object.depth.compare(parent.object.depth) < 0) {
       this.availableTools.push(object);
@@ -111,8 +116,8 @@ class RecipeGenerator {
     // Search simple transitions for more tools
     for (let transition of object.transitionsAway) {
       if (transition.decay || !transition.actor || !transition.target) {
-        this.addAvailableTool(transition.newActor, parent, recursionCount+1);
-        this.addAvailableTool(transition.newTarget, parent, recursionCount+1);
+        this.addAvailableTool(transition.newActor, parent, recursionCount+1, seen);
+        this.addAvailableTool(transition.newTarget, parent, recursionCount+1, seen);
       }
     }
   }
