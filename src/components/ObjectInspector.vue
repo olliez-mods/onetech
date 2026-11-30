@@ -91,7 +91,10 @@
             {{category.name}} ({{category.count}}) {{openCategories[category.id] ? "▾" : "▸"}}
           </span>
           <div class="categoryMembers" v-if="openCategories[category.id]">
-            <router-link v-for="member in members(category.id)" :to="member.url()" :key="member.id">{{member.name}}</router-link>
+            <template v-for="member in members(category.id)">
+              <span v-if="member === object" class="thisItem" :key="member.id">{{member.name}} (this item)</span>
+              <router-link v-else :to="member.url()" :key="member.id">{{member.name}}</router-link>
+            </template>
           </div>
         </li>
         <li v-if="difficultyText">
@@ -355,7 +358,7 @@ export default {
       this.$set(this.openCategories, id, !this.openCategories[id]);
     },
     members(id) {
-      return GameObject.categoryMembers(id).filter(member => member != this.object);
+      return GameObject.categoryMembers(id);
     },
     togglePin() {
       Favourites.toggle(this.object);
@@ -548,6 +551,9 @@ export default {
     gap: 2px 12px;
     margin-top: 4px;
     font-size: 0.9rem;
+  }
+  .objectInspector .info li.category .thisItem {
+    color: var(--muted);
   }
   .objectInspector .compressToggle {
     display: block;

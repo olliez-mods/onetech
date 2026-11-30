@@ -4,7 +4,7 @@ import BrowserStorage from './BrowserStorage';
 const KEY = "Preferences.compressCategories";
 
 const state = Vue.observable({
-  compressCategories: BrowserStorage.getJSON(KEY, false) === true,
+  compressCategories: BrowserStorage.getJSON(KEY, true) !== false,
 });
 
 export default {
