@@ -1,5 +1,7 @@
 <template>
   <div class="transitionView">
+    <div class="via" v-if="badge">via {{badge}}</div>
+    <div class="body">
     <!-- What object is being used -->
     <div class="leftSide">
       <CategoryTile v-if="tiles && tiles.actor" :info="tiles.actor" :open="open" @toggle="$emit('toggle')" />
@@ -79,8 +81,7 @@
                   :ground="true"
                   hover="true" />
     </div>
-
-    <div class="via" v-if="badge">via {{badge}}</div>
+    </div>
   </div>
 </template>
 
@@ -130,7 +131,7 @@ export default {
     overflow: hidden;
 
     display: flex;
-    align-items: center;
+    flex-direction: column;
 
     background-color: var(--tile);
     border-radius: var(--radius);
@@ -201,11 +202,14 @@ export default {
     width: 15px;
   }
 
+  .transitionView .body {
+    display: flex;
+    align-items: center;
+  }
+
   .transitionView .via {
-    margin-left: auto;
-    padding: 0 14px;
-    font-size: 0.85rem;
+    padding: 5px 12px 0;
+    font-size: 0.8rem;
     color: var(--muted);
-    white-space: nowrap;
   }
 </style>
