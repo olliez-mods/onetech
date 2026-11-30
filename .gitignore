@@ -24,3 +24,6 @@ dist
 
 # Local site config (copy .env.example)
 .env
+
+# Started by the service manager, kept per deployment
+/run
