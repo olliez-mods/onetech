@@ -1,7 +1,7 @@
 <template>
   <div class="categoryTile" :title="title" @click="$emit('toggle')">
     <span class="name">{{info.name}}</span>
-    <span class="count">{{info.count}} items {{open ? "▾" : "▸"}}</span>
+    <span class="count">{{info.count}} {{open ? "▾" : "▸"}}</span>
   </div>
 </template>
 
@@ -22,14 +22,12 @@ export default {
     position: relative;
     box-sizing: border-box;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     width: 70px;
     height: 70px;
-    padding: 4px;
+    padding: 4px 2px 15px;
     text-align: center;
-    line-height: 1.15;
     cursor: pointer;
     background-color: var(--control);
     border: 1px dashed var(--line-strong);
@@ -40,13 +38,25 @@ export default {
     background-color: var(--selected);
   }
   .name {
-    font-size: 0.8rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    max-width: 100%;
+    font-size: 0.65rem;
     font-weight: bold;
-    word-break: break-word;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
   }
   .count {
-    margin-top: 2px;
-    font-size: 0.7rem;
-    color: var(--muted);
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-size: 0.6rem;
+    line-height: 1.3;
+    color: var(--text-dim);
+    background-color: var(--panel);
   }
 </style>
