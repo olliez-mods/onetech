@@ -15,13 +15,14 @@
 //     embed pages live in folders)
 //   - any other path without a file extension gets the main index.html, so app routes work
 //   - a missing path that looks like a file (has an extension) is a real 404
-//   - GET and HEAD only, byte ranges for audio, ETag/Last-Modified, no dotfiles
+//   - GET and HEAD only (plus /api/update), byte ranges for audio, ETag/Last-Modified, no dotfiles
 
 try { require("../loadEnv"); } catch (e) { /* dotenv is optional here */ }
 
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const { spawn } = require("child_process");
 
 function option(name, envName, fallback) {
   const i = process.argv.indexOf(`--${name}`);
@@ -138,7 +139,45 @@ function lookup(segments) {
   return stat.isFile() ? { file: full, stat } : null;
 }
 
+// The page on /update: status and history written by updateJob.js, and a POST that starts it
+const UPDATE_FILE = path.join(ROOT, "static", "update", "status.json");
+const UPDATE_STALE_MS = 3 * 3600000;
+
+function updateStatus() {
+  let raw = {};
+  try { raw = JSON.parse(fs.readFileSync(UPDATE_FILE, "utf8")); } catch (e) { /* nothing has run yet */ }
+  const now = Date.now();
+  return {
+    now,
+    running: raw.state == "running" && now - raw.startedAt < UPDATE_STALE_MS,
+    nextAllowedAt: raw.nextAllowedAt || 0,
+    lastResult: raw.lastResult || null,
+    history: raw.history || [],
+  };
+}
+
+function handleUpdate(req, res) {
+  let status = 200;
+  const data = updateStatus();
+  if (req.method == "POST") {
+    req.resume();
+    if (data.running || data.now < data.nextAllowedAt) {
+      status = 429;
+    } else {
+      status = 202;
+      spawn("bash", ["update", "web"], { cwd: path.join(__dirname, ".."), detached: true, stdio: "ignore" }).unref();
+    }
+  }
+  const body = Buffer.from(JSON.stringify(data));
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Content-Length": body.length, "Cache-Control": "no-store" });
+  res.end(req.method == "HEAD" ? undefined : body);
+}
+
 function handle(req, res) {
+  if (req.url.split("?")[0] == "/api/update") {
+    if (["GET", "HEAD", "POST"].includes(req.method)) return handleUpdate(req, res);
+    return reply(res, 405, "Method Not Allowed", { "Allow": "GET, HEAD, POST" });
+  }
   if (req.method != "GET" && req.method != "HEAD")
     return reply(res, 405, "Method Not Allowed", { "Allow": "GET, HEAD" });
 

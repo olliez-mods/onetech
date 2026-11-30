@@ -55,6 +55,7 @@ import RecipeForLetters from './components/RecipeForLetters';
 import BiomeInspector from './components/BiomeInspector';
 import ChangeLog from './components/ChangeLog';
 import NotFound from './components/NotFound';
+import UpdatePage from './components/UpdatePage';
 
 export default {
   name: 'app',
@@ -171,6 +172,7 @@ export default {
     {path: "/not-found", component: NotFound},
     {path: "/filter/:filter", component: ObjectBrowser},
     {path: "/letters", component: RecipeForLetters},
+    {path: "/update", component: UpdatePage},
     {path: "/versions", component: ChangeLog},
     {path: "/versions/:id", component: ChangeLog},
     {path: "/biomes/:id", component: BiomeInspector},

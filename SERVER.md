@@ -176,6 +176,16 @@ To update on a schedule, run `update` from cron. `flock` stops a slow run from o
 
 `update` pulls the data and only converts what changed, so an hour with no new game data is a cheap run.
 
+### The update page
+
+`/update` shows when the game data was last updated, what the last results were (`+3 objects`, new versions, how long it took) and a history of past runs, with a button that runs `./update web`. That runs `./update data`, which pulls the game data and reprocesses only what changed, with no code pull, `npm ci` or site build. The button:
+
+* does nothing when the data repository has nothing new (the check costs one `git ls-remote`, and can be repeated after a minute)
+* can start a real update once an hour (`ONETECH_UPDATE_COOLDOWN_MIN` changes that), and never while one is running
+* is served by `/api/update` in both static servers: GET reads the status, POST starts a run
+
+Status and history (the last 100 runs) are kept in `public/static/update/status.json`. A run never restarts anything, but restarting the site's service during a run would end it. Code changes still go in with a manual `./update`.
+
 ### Memory
 
 Drawing the sprites leaks native memory in the canvas library that only a process exit gives back, so a full pass can use around 11 GB. Sprites are drawn by worker processes that each stop once they pass a memory limit and are replaced by a fresh one. `ONETECH_SPRITE_MEMORY_MB` sets that limit (default 1500, `0` draws everything in one process). An incremental run draws only the changed objects, so it uses far less.

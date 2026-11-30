@@ -14,12 +14,15 @@ Behaviour:
     embed pages live in folders)
   - any other path without a file extension gets the main index.html, so app routes work
   - a missing path that looks like a file (has an extension) is a real 404
-  - GET and HEAD only, byte ranges for audio, ETag/Last-Modified, no dotfiles
+  - GET and HEAD only (plus /api/update), byte ranges for audio, ETag/Last-Modified, no dotfiles
 """
 
+import json
 import os
 import re
+import subprocess
 import sys
+import time
 from email.utils import formatdate, parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit
@@ -106,6 +109,28 @@ def lookup(segments):
     return None
 
 
+# The page on /update: status and history written by updateJob.js, and a POST that starts it
+UPDATE_FILE = os.path.join(ROOT, "static", "update", "status.json")
+UPDATE_STALE_MS = 3 * 3600 * 1000
+
+
+def update_status():
+    raw = {}
+    try:
+        with open(UPDATE_FILE, encoding="utf-8") as f:
+            raw = json.load(f)
+    except (OSError, ValueError):
+        pass  # nothing has run yet
+    now = int(time.time() * 1000)
+    return {
+        "now": now,
+        "running": raw.get("state") == "running" and now - raw.get("startedAt", 0) < UPDATE_STALE_MS,
+        "nextAllowedAt": raw.get("nextAllowedAt", 0),
+        "lastResult": raw.get("lastResult"),
+        "history": raw.get("history", []),
+    }
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "onetech"
@@ -184,7 +209,31 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(chunk)
                 remaining -= len(chunk)
 
+    def handle_update(self):
+        status = 200
+        data = update_status()
+        if self.command == "POST":
+            self.close_connection = True  # a request body, if any, is not read
+            if data["running"] or data["now"] < data["nextAllowedAt"]:
+                status = 429
+            else:
+                status = 202
+                subprocess.Popen(["bash", "update", "web"], cwd=os.path.join(HERE, ".."), start_new_session=True,
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        body = json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
     def handle_request(self):
+        if urlsplit(self.path).path == "/api/update":
+            if self.command in ("GET", "HEAD", "POST"):
+                return self.handle_update()
+            return self.reply(405, "Method Not Allowed", {"Allow": "GET, HEAD, POST"})
         if self.command not in ("GET", "HEAD"):
             return self.reply(405, "Method Not Allowed", {"Allow": "GET, HEAD"})
 

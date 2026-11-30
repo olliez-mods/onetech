@@ -2,14 +2,23 @@
 # Pulls the latest code and game data, then reprocesses only what changed and rebuilds the site.
 # Usage: ./update          incremental: new or changed sprites and sounds only
 #        ./update full     redo every sprite and sound
+#        ./update data     only refresh the game data: no code pull, npm ci or site build
+#        ./update web      what the button on /update runs: a data refresh that records its result
 # The two passes run as separate commands because a full pass can use around 11 GB of memory.
 set -e
 cd "$(dirname "$0")"
 [ -d "$HOME/OHOL_Services/tech/.node/bin" ] && export PATH="$HOME/OHOL_Services/tech/.node/bin:$PATH"
-git pull --ff-only
-npm ci
-(cd process && npm ci)
-node process download noembeds $1   # the unreleased pass, also pulls the game data
-node process release $1            # the released pass
-npm run build
+if [ "$1" = web ]; then
+  exec node server/updateJob.js
+fi
+if [ "$1" != data ]; then
+  git pull --ff-only
+  npm ci
+  (cd process && npm ci)
+fi
+FULL=""
+[ "$1" = full ] && FULL=full
+node process download noembeds $FULL   # the unreleased pass, also pulls the game data
+node process release $FULL             # the released pass
+[ "$1" = data ] || npm run build
 echo "Done: $(date)"
