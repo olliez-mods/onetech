@@ -12,9 +12,40 @@ export default class GameObject {
       this.date = new Date(data.date);
       this.versions = data.versions;
       this.foodBonus = data.foodBonus;
+      this.setCategories(data.categories);
       this.legacyObjectsMap = {};
       callback(data);
     });
+  }
+
+  // Categories are groups of objects that transitions treat as one ("any small trash")
+  static setCategories(categories) {
+    this.categories = categories || {};
+    this.categoryIndex = {};
+    for (const id in this.categories) {
+      for (const member of this.categories[id].members) {
+        (this.categoryIndex[member] = this.categoryIndex[member] || []).push(id);
+      }
+    }
+  }
+
+  static categoryName(id) {
+    const category = this.categories[id];
+    return category ? category.name.replace(/^@\s*/, "") : null;
+  }
+
+  static categoryMembers(id) {
+    const category = this.categories[id];
+    return category ? category.members.map(member => this.objectsMap[member]).filter(Boolean) : [];
+  }
+
+  static categoryInfo(id) {
+    const name = this.categoryName(id);
+    return name === null ? null : { id, name, count: this.categoryMembers(id).length };
+  }
+
+  static categoriesOf(objectId) {
+    return (this.categoryIndex[objectId] || []).map(id => this.categoryInfo(id));
   }
 
   static fetchObjects(callback) {

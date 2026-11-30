@@ -194,6 +194,11 @@ class Transition {
     if (this.newTargetWeight)
       result.newTargetWeight = this.newTargetWeight;
 
+    if (this.categoryGroup) {
+      result.group = this.categoryGroup;
+      result.category = this.categorySlots;
+    }
+
     if (this.targetsPlayer())
       result.targetPlayer = true;
 

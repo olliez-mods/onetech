@@ -2,8 +2,10 @@
   <div class="transitionView">
     <!-- What object is being used -->
     <div class="leftSide">
+      <CategoryTile v-if="tiles && tiles.actor" :info="tiles.actor" :open="open" @toggle="$emit('toggle')" />
+
       <ObjectImage class="transitionObject"
-                  v-if="transition.decay"
+                  v-else-if="transition.decay"
                   hover="true"
                   :decay="transition.decay" />
 
@@ -20,8 +22,10 @@
       <div v-else class="gap"></div>
 
       <!-- What object is the target -->
+      <CategoryTile v-if="tiles && tiles.target" :info="tiles.target" :open="open" @toggle="$emit('toggle')" />
+
       <ObjectImage class="transitionObject"
-                  v-if="transition.targetID"
+                  v-else-if="transition.targetID"
                   hover="true"
                   :object="target"
                   :uses="transition.targetUses"
@@ -43,8 +47,10 @@
 
     <div class="rightSide">
       <!-- What does the used object become? -->
+      <CategoryTile v-if="tiles && tiles.newActor" :info="tiles.newActor" :open="open" @toggle="$emit('toggle')" />
+
       <ObjectImage class="transitionObject"
-                  v-if="showNewActor"
+                  v-else-if="showNewActor"
                   :hand="transition.hand" hover="true"
                   :weight="transition.newActorWeight"
                   :uses="transition.newActorUses"
@@ -55,8 +61,10 @@
       <div class="gap" v-if="showNewActor"></div>
 
       <!-- What does the target item become? -->
+      <CategoryTile v-if="tiles && tiles.newTarget" :info="tiles.newTarget" :open="open" @toggle="$emit('toggle')" />
+
       <ObjectImage class="transitionObject"
-                  v-if="transition.newTargetID"
+                  v-else-if="transition.newTargetID"
                   hover="true"
                   :weight="transition.newTargetWeight"
                   :uses="transition.newTargetUses"
@@ -71,6 +79,8 @@
                   :ground="true"
                   hover="true" />
     </div>
+
+    <div class="via" v-if="badge">via {{badge}}</div>
   </div>
 </template>
 
@@ -78,11 +88,13 @@
 import GameObject from '../models/GameObject';
 
 import ObjectImage from './ObjectImage';
+import CategoryTile from './CategoryTile';
 
 export default {
-  props: ['transition', 'selectedObject'],
+  props: ['transition', 'selectedObject', 'tiles', 'badge', 'open'],
   components: {
-    ObjectImage
+    ObjectImage,
+    CategoryTile
   },
   computed: {
     twoOnLeft() {
@@ -187,5 +199,13 @@ export default {
 
   .transitionView .gap {
     width: 15px;
+  }
+
+  .transitionView .via {
+    margin-left: auto;
+    padding: 0 14px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    white-space: nowrap;
   }
 </style>

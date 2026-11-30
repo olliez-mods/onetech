@@ -13,6 +13,7 @@ class TransitionImporter {
   }
 
   splitCategories(categories) {
+    this.categoryGroupCount = 0;
     const nonPatternCategories = categories.filter(c => !c.pattern);
     for (let category of nonPatternCategories) {
       this.splitCategory(category, "actorID", "newActorID", "newActorWeight");
@@ -29,8 +30,15 @@ class TransitionImporter {
     const newTransitions = [];
     for (let transition of this.transitions) {
       if (transition[attr] == category.parentID || transition[newAttr] == category.parentID) {
+        const group = transition.categoryGroup || ++this.categoryGroupCount;
         for (let id of category.objectIDs) {
           const newTransition = transition.clone();
+          newTransition.categoryGroup = group;
+          newTransition.categorySlots = Object.assign({}, transition.categorySlots);
+          if (transition[attr] == category.parentID)
+            newTransition.categorySlots[attr.replace("ID", "")] = category.parentID;
+          if (transition[newAttr] == category.parentID)
+            newTransition.categorySlots[newAttr.replace("ID", "")] = category.parentID;
           if (transition[attr] == category.parentID)
             newTransition[attr] = id;
           if (transition[newAttr] == category.parentID)

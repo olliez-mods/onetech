@@ -205,6 +205,16 @@ class GameData {
     fs.writeFileSync(prettyPath, JSON.stringify(data, null, 2));
   }
 
+  // The regular (not pattern) categories, which the site shows as groups of objects
+  categoriesData() {
+    const result = {};
+    for (const category of this.categories) {
+      if (category.pattern || !category.parent) continue;
+      result[category.parentID] = { name: category.parent.name, members: category.objects.map(o => o.id) };
+    }
+    return result;
+  }
+
   objectsData() {
     var objects = _.sortBy(this.objects, o => o.sortWeight()).filter(o => o.isVisible());
     return {
@@ -214,6 +224,7 @@ class GameData {
       depths: objects.map(o => o.depth.craftable ? o.depth.value : null),
       filters: ObjectFilters.jsonData(objects),
       badges: ObjectBadges.jsonData(objects),
+      categories: this.categoriesData(),
       date: new Date(),
       versions: this.changeLog.validVersions().map(v => v.id),
       biomeIds: this.biomes.map(b => b.id),

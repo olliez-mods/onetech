@@ -85,6 +85,15 @@
         <li v-if="object.data.writable">Writable</li>
         <li v-if="object.data.deadlyDistance">Deadly</li>
         <li v-for="attribute in object.data.attributes" :key="attribute">{{attribute}}</li>
+        <li v-for="category in categories" :key="category.id" class="category">
+          Part of
+          <span class="categoryToggle" @click="toggleCategory(category.id)">
+            {{category.name}} ({{category.count}}) {{openCategories[category.id] ? "▾" : "▸"}}
+          </span>
+          <div class="categoryMembers" v-if="openCategories[category.id]">
+            <router-link v-for="member in members(category.id)" :to="member.url()" :key="member.id">{{member.name}}</router-link>
+          </div>
+        </li>
         <li v-if="difficultyText">
           Difficulty: {{difficultyText}}
           <span class="helpTip" v-tippy :title="difficultyTip">?</span>
@@ -106,6 +115,10 @@
       </ul>
     </div>
     <div class="transitionsPanels" v-if="object.data">
+      <label class="compressToggle" v-if="hasCategoryRows">
+        <input type="checkbox" :checked="compressCategories" @change="setCompressCategories($event.target.checked)" />
+        Compress categories
+      </label>
       <div class="transitionsPanel" v-if="object.data.transitionsToward.length > 0 || object.data.mapChance || object.data.serverSpawn">
         <h3>How to get</h3>
         <div class="actions" v-if="object.data && (object.data.recipe || object.data.techTree)">
@@ -160,6 +173,7 @@ import GameObject from '../models/GameObject';
 import Biome from '../models/Biome';
 import History from '../models/History';
 import Favourites from '../models/Favourites';
+import Preferences from '../models/Preferences';
 
 import ObjectImage from './ObjectImage';
 import BiomeImage from './BiomeImage';
@@ -175,6 +189,7 @@ export default {
     return {
       object: GameObject.findAndLoad(this.$route.params.id),
       shareNote: "",
+      openCategories: {},
     };
   },
   created() {
@@ -185,10 +200,21 @@ export default {
   watch: {
     '$route' (to, from) {
       this.object = GameObject.findAndLoad(this.$route.params.id);
+      this.openCategories = {};
       History.record(this.object);
     }
   },
   computed: {
+    categories() {
+      return GameObject.categoriesOf(this.object.id);
+    },
+    compressCategories() {
+      return Preferences.state.compressCategories;
+    },
+    hasCategoryRows() {
+      const data = this.object.data;
+      return ["transitionsToward", "transitionsAway", "transitionsTimed"].some(key => (data[key] || []).some(t => t.group));
+    },
     pinned() {
       return Favourites.state.ids.includes(this.object.id);
     },
@@ -322,6 +348,15 @@ export default {
     },
   },
   methods: {
+    setCompressCategories(value) {
+      Preferences.setCompressCategories(value);
+    },
+    toggleCategory(id) {
+      this.$set(this.openCategories, id, !this.openCategories[id]);
+    },
+    members(id) {
+      return GameObject.categoryMembers(id).filter(member => member != this.object);
+    },
     togglePin() {
       Favourites.toggle(this.object);
     },
@@ -501,6 +536,24 @@ export default {
   }
   .objectInspector .info li .details {
     color: var(--muted);
+  }
+  .objectInspector .info li.category .categoryToggle {
+    cursor: pointer;
+    text-decoration: underline dotted;
+  }
+  .objectInspector .info li.category .categoryMembers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 12px;
+    margin-top: 4px;
+    font-size: 0.9rem;
+  }
+  .objectInspector .compressToggle {
+    display: block;
+    margin: 10px 0 0 10px;
+    color: var(--text-dim);
+    cursor: pointer;
   }
 
   .objectInspector .actions {
